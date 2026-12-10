@@ -1,8 +1,8 @@
 {
  "app": "kh-equipment-db",
  "schema": 1,
- "version": 1,
- "updated": "2026-12-09",
+ "version": 5,
+ "updated": "2026-12-10",
  "source": "LDC_LV_AV_Items.xlsx",
  "categories": [
   {
@@ -269,6 +269,39 @@
   }
  ],
  "changelog": [
+  {
+   "version": 5,
+   "date": "2026-12-10",
+   "by": "AAC",
+   "changes": [
+    "Added: New model, New model."
+   ]
+  },
+  {
+   "version": 4,
+   "date": "2026-12-10",
+   "by": "AAC",
+   "changes": [
+    "Removed: ***Trial 2."
+   ]
+  },
+  {
+   "version": 3,
+   "date": "2026-12-10",
+   "by": "AAC",
+   "changes": [
+    "Added: ***Trial 2."
+   ]
+  },
+  {
+   "version": 2,
+   "date": "2026-12-10",
+   "by": "AAC",
+   "changes": [
+    "Added: Furman PL-PLUS DMC.",
+    "Changed: UniFi Pro 24-port PoE switch."
+   ]
+  },
   {
    "version": 1,
    "date": "2026-12-09",

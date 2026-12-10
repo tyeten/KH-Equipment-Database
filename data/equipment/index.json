@@ -1,8 +1,8 @@
 {
  "app": "kh-equipment-index",
- "dbVersion": 1,
- "generated": "2026-12-10T00:57:56+00:00",
- "count": 58,
+ "dbVersion": 5,
+ "generated": "2026-12-10T19:01:54+00:00",
+ "count": 61,
  "models": [
   {
    "id": "blank1u",
@@ -185,6 +185,32 @@
    "docs": 1,
    "added": "2026-12-09",
    "updated": "2026-12-09"
+  },
+  {
+   "id": "u_new_model_2",
+   "name": "New model",
+   "category": "Audio",
+   "brand": "",
+   "model": "",
+   "file": "audio/u_new_model_2.json",
+   "img": null,
+   "jacks": 0,
+   "docs": 0,
+   "added": "2026-12-10",
+   "updated": "2026-12-10"
+  },
+  {
+   "id": "u_new_model_3",
+   "name": "New model",
+   "category": "Audio",
+   "brand": "",
+   "model": "",
+   "file": "audio/u_new_model_3.json",
+   "img": null,
+   "jacks": 0,
+   "docs": 0,
+   "added": "2026-12-10",
+   "updated": "2026-12-10"
   },
   {
    "id": "privacy",
@@ -535,7 +561,7 @@
    "jacks": 27,
    "docs": 1,
    "added": "2026-12-09",
-   "updated": "2026-12-09"
+   "updated": "2026-12-10"
   },
   {
    "id": "u7pro",
@@ -718,6 +744,19 @@
    "docs": 1,
    "added": "2026-12-09",
    "updated": "2026-12-09"
+  },
+  {
+   "id": "u_new_model",
+   "name": "Furman PL-PLUS DMC",
+   "category": "Power",
+   "brand": "Furman",
+   "model": "12345",
+   "file": "power/u_new_model.json",
+   "img": "power/u_new_model.jpg",
+   "jacks": 7,
+   "docs": 1,
+   "added": "2026-12-10",
+   "updated": "2026-12-10"
   },
   {
    "id": "ups",

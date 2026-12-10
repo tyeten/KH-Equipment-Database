@@ -1,0 +1,99 @@
+{
+ "id": "u_new_model",
+ "category": "Power",
+ "brand": "Furman",
+ "model": "12345",
+ "name": "Furman PL-PLUS DMC",
+ "role": "gear",
+ "ports": [
+  {
+   "id": "pimxgvh14y1",
+   "label": "Power In",
+   "dir": "in",
+   "type": "ac"
+  },
+  {
+   "id": "pimxgvih182",
+   "label": "Power Out",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "pimxgvo4po5",
+   "label": "Power Out",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "pimxgvoa5x6",
+   "label": "Power Out",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "pimxgvoezp7",
+   "label": "Power Out",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "pimxgvoj148",
+   "label": "Power Out",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "pimxgvomhw9",
+   "label": "Power Out",
+   "dir": "out",
+   "type": "ac"
+  }
+ ],
+ "qty": "",
+ "link": "https://furmanpower.com/products/pl-plus-dmc?srsltid=AY6E963-vuOsOlMs7PKXm3RhbzhqOFwTt7sZMNqknSWTsrG7NjJ_Lqbx",
+ "portsVerified": true,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "updated": "2026-12-10",
+ "added": "2026-12-10",
+ "img": "u_new_model.jpg",
+ "imgAR": 0.11888888888888889,
+ "docs": [
+  {
+   "id": "dimxgvneoh4",
+   "type": "manual",
+   "title": "User manual (fullcompass.com)",
+   "kind": "link",
+   "url": "https://www.fullcompass.com/common/files/38291-PLPLUSDMCUserManual.pdf?srsltid=AY6E963YDFTdCWqvgzOdrXNY-k4Yp9N1cBM5ZjMiA6hOUDrSU8H0B53m",
+   "added": "2026-12-10"
+  }
+ ],
+ "cw": 318,
+ "pp": {
+  "pimxgvih182": {
+   "x": 0.47064938335298745,
+   "y": 0.5212968614366319
+  },
+  "pimxgvo4po5": {
+   "x": 0.3909846851660771,
+   "y": 0.5324079725477431
+  },
+  "pimxgvoa5x6": {
+   "x": 0.32075414117777123,
+   "y": 0.5175930447048611
+  },
+  "pimxgvoezp7": {
+   "x": 1,
+   "y": 0.21018575032552084
+  },
+  "pimxgvoj148": {
+   "x": 1,
+   "y": 0
+  },
+  "pimxgvomhw9": {
+   "x": 0.8144648330016706,
+   "y": 0.5250006781684028
+  }
+ }
+}
