@@ -1,8 +1,8 @@
 {
  "app": "kh-equipment-index",
- "dbVersion": 8,
- "generated": "2026-12-10T22:33:26+00:00",
- "count": 60,
+ "dbVersion": 9,
+ "generated": "2026-12-10T22:39:20+00:00",
+ "count": 61,
  "models": [
   {
    "id": "u_new_model_3",
@@ -11,6 +11,19 @@
    "brand": "",
    "model": "",
    "file": "audio/u_new_model_3.json",
+   "img": null,
+   "jacks": 0,
+   "docs": 0,
+   "added": "2026-12-10",
+   "updated": "2026-12-10"
+  },
+  {
+   "id": "u_new_model_2",
+   "name": "**Trial 5",
+   "category": "Audio",
+   "brand": "",
+   "model": "",
+   "file": "audio/u_new_model_2.json",
    "img": null,
    "jacks": 0,
    "docs": 0,
