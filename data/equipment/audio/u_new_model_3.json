@@ -1,18 +1,11 @@
 {
- "id": "u_new_model_2",
+ "id": "u_new_model_3",
  "category": "Audio",
  "brand": "",
  "model": "",
- "name": "**Trial #3",
+ "name": "**Trial 4",
  "role": "gear",
- "ports": [
-  {
-   "id": "pimxhy565m1",
-   "label": "HDMI",
-   "dir": "in",
-   "type": "hdmi"
-  }
- ],
+ "ports": [],
  "qty": "",
  "link": "",
  "portsVerified": false,
