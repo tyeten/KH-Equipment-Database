@@ -3,9 +3,16 @@
  "category": "Audio",
  "brand": "",
  "model": "",
- "name": "New model",
+ "name": "**Trial #3",
  "role": "gear",
- "ports": [],
+ "ports": [
+  {
+   "id": "pimxhy565m1",
+   "label": "HDMI",
+   "dir": "in",
+   "type": "hdmi"
+  }
+ ],
  "qty": "",
  "link": "",
  "portsVerified": false,

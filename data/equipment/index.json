@@ -1,9 +1,22 @@
 {
  "app": "kh-equipment-index",
- "dbVersion": 5,
- "generated": "2026-12-10T19:01:54+00:00",
- "count": 61,
+ "dbVersion": 7,
+ "generated": "2026-12-10T20:15:10+00:00",
+ "count": 60,
  "models": [
+  {
+   "id": "u_new_model_2",
+   "name": "**Trial #3",
+   "category": "Audio",
+   "brand": "",
+   "model": "",
+   "file": "audio/u_new_model_2.json",
+   "img": null,
+   "jacks": 1,
+   "docs": 0,
+   "added": "2026-12-10",
+   "updated": "2026-12-10"
+  },
   {
    "id": "blank1u",
    "name": "1U blank panel",
@@ -185,32 +198,6 @@
    "docs": 1,
    "added": "2026-12-09",
    "updated": "2026-12-09"
-  },
-  {
-   "id": "u_new_model_2",
-   "name": "New model",
-   "category": "Audio",
-   "brand": "",
-   "model": "",
-   "file": "audio/u_new_model_2.json",
-   "img": null,
-   "jacks": 0,
-   "docs": 0,
-   "added": "2026-12-10",
-   "updated": "2026-12-10"
-  },
-  {
-   "id": "u_new_model_3",
-   "name": "New model",
-   "category": "Audio",
-   "brand": "",
-   "model": "",
-   "file": "audio/u_new_model_3.json",
-   "img": null,
-   "jacks": 0,
-   "docs": 0,
-   "added": "2026-12-10",
-   "updated": "2026-12-10"
   },
   {
    "id": "privacy",
