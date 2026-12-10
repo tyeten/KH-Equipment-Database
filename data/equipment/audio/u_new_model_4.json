@@ -1,11 +1,18 @@
 {
- "id": "u_new_model_2",
+ "id": "u_new_model_4",
  "category": "Audio",
  "brand": "",
  "model": "",
- "name": "**Trial 5",
+ "name": "**Testing DB Update #1",
  "role": "gear",
- "ports": [],
+ "ports": [
+  {
+   "id": "pimxi5bbwx1",
+   "label": "HDMI",
+   "dir": "in",
+   "type": "hdmi"
+  }
+ ],
  "qty": "",
  "link": "",
  "portsVerified": false,

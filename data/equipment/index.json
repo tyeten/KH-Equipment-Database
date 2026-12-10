@@ -1,31 +1,18 @@
 {
  "app": "kh-equipment-index",
- "dbVersion": 9,
- "generated": "2026-12-10T22:39:20+00:00",
- "count": 61,
+ "dbVersion": 10,
+ "generated": "2026-12-10T22:46:15+00:00",
+ "count": 60,
  "models": [
   {
-   "id": "u_new_model_3",
-   "name": "**Trial 4",
+   "id": "u_new_model_4",
+   "name": "**Testing DB Update #1",
    "category": "Audio",
    "brand": "",
    "model": "",
-   "file": "audio/u_new_model_3.json",
+   "file": "audio/u_new_model_4.json",
    "img": null,
-   "jacks": 0,
-   "docs": 0,
-   "added": "2026-12-10",
-   "updated": "2026-12-10"
-  },
-  {
-   "id": "u_new_model_2",
-   "name": "**Trial 5",
-   "category": "Audio",
-   "brand": "",
-   "model": "",
-   "file": "audio/u_new_model_2.json",
-   "img": null,
-   "jacks": 0,
+   "jacks": 1,
    "docs": 0,
    "added": "2026-12-10",
    "updated": "2026-12-10"
