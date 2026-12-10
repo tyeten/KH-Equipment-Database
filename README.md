@@ -12,6 +12,7 @@ The master list of equipment models for [KH Builder](../KH-Builder): every model
 | `equipment.js` | The same, as a script that sets `window.KH_EQUIPMENT_DB`. KH Builder loads this one, because a script tag also works when KH Builder is opened from a file. |
 | `data/equipment/` | The database: `db.json` + one JSON file per model (see its README). |
 | `manuals/` | Manuals and spec sheets per model (see its README). |
+| `tools/update.py` | One command after Publish: import the newest zip from Downloads, rebuild, optionally commit. |
 | `tools/equipment_db.py` | `check`, `index`, `import <zip>`, `split`. |
 | `tools/fetch_manuals.py` | Downloads linked manuals into `manuals/` and rebuilds `manuals/index.json`. |
 | `build.py` | Checks the database, then writes `index.html`, `equipment.json`, `equipment.js`. |
@@ -20,7 +21,7 @@ The master list of equipment models for [KH Builder](../KH-Builder): every model
 
 1. Open `index.html`, turn on **Admin mode**, edit models (drafts stay in this browser).
 2. **Publish** on the database page: the new version is live in this editor at once and `kh-equipment-db.zip` downloads.
-3. `python tools/equipment_db.py import kh-equipment-db.zip`, review the git diff, `python build.py`, commit.
+3. `python tools/update.py --commit`: imports the newest `kh-equipment-db*.zip` from Downloads (refuses one that isn't newer), checks, rebuilds and commits locally. Without `--commit` it stops so you can review `git diff`. (By hand: `python tools/equipment_db.py import <zip>`, then `python build.py`.)
 4. Deploy (push to the published site). KH Builder always loads the latest `equipment.js`, and halls whose models changed see **Update available**.
 
 ## How KH Builder finds it
