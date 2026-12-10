@@ -114,11 +114,12 @@ function dbPending(){const ed=[],nw=[],dl=[];Object.keys(LX.items).forEach(id=>{
 function dbNotes(P){const o=[];if(P.nw.length)o.push('Added: '+P.nw.join(', ')+'.');if(P.ed.length)o.push('Changed: '+P.ed.join(', ')+'.');if(P.dl.length)o.push('Removed: '+P.dl.join(', ')+'.');if(P.cats)o.push('Categories changed.');return o.join('\n')}
 function dbAdminCard(){const P=dbPending(),nv=BASE.version+1;if(DBN===null||!DBNE)DBN=dbNotes(P);
  return'<div class="card" style="margin-bottom:12px;border-color:var(--ac)"><b style="font-weight:500"><i class="ti ti-shield-check"></i> Publish database changes</b>'
- +(P.n?'<p class="muted" style="margin:4px 0 8px">'+P.n+' unpublished change'+(P.n>1?'s':'')+' since version '+BASE.version+': '+[P.nw.length?P.nw.length+' new':'',P.ed.length?P.ed.length+' edited':'',P.dl.length?P.dl.length+' removed':'',P.cats?'categories':''].filter(Boolean).join(', ')+'. Only this page shows them until you publish. Publish makes version '+nv+' live on this page right away and downloads kh-equipment-db.zip: run python tools/update.py in this repo (it imports the newest zip from Downloads and rebuilds), and KH Builder picks it up.</p>'
+ +(P.n?'<p class="muted" style="margin:4px 0 8px">'+P.n+' unpublished change'+(P.n>1?'s':'')+' since version '+BASE.version+': '+[P.nw.length?P.nw.length+' new':'',P.ed.length?P.ed.length+' edited':'',P.dl.length?P.dl.length+' removed':'',P.cats?'categories':''].filter(Boolean).join(', ')+'. Only this page shows them until you publish. Publish makes version '+nv+' live on this page right away and '+(REPO?'writes it into the '+esc(REPO)+' folder, where KH Builder on this computer picks it up at once.':'downloads kh-equipment-db.zip: run python tools/update.py in the KH-Equipment-Database folder so KH Builder picks it up.')+'</p>'
   +'<label class="muted" style="display:block;font-size:13px;margin-bottom:3px">Change notes for version '+nv+' (one per line)</label><textarea class="field" data-dbn rows="3">'+esc(DBN)+'</textarea>'
   +'<div class="row" style="margin-top:8px"><input class="field" style="flex:1;min-width:160px;width:auto" data-dbby value="'+esc(DBBY)+'" placeholder="Changed by (optional)" aria-label="Changed by"></div>'
   +'<div class="row" style="margin-top:8px"><button class="btn pri" data-act="dbpub"><i class="ti ti-cloud-upload"></i>Publish version '+nv+'</button><button class="btn" data-act="dbdiscard"><i class="ti ti-arrow-back-up"></i>Discard changes</button></div>'
  :'<p class="muted" style="margin:4px 0 8px">No unpublished changes. Add a model with New model, or open a model to edit it.</p>')
+ +(FSOK?'<p class="muted" style="margin:10px 0 0;font-size:13px"><i class="ti ti-folder"></i> '+(REPO?'Publish writes into the folder <b style="font-weight:500">'+esc(REPO)+'</b>. <button class="btn sm" data-act="dbfolder">Change folder</button>':'Connect the KH-Equipment-Database folder on this computer and Publish writes new versions straight into it. <button class="btn sm" data-act="dbfolder">Choose folder</button>')+'</p>':'<p class="muted" style="margin:10px 0 0;font-size:13px">Open this page in Chrome or Edge to publish straight into the KH-Equipment-Database folder.</p>')
  +'<div class="row" style="margin-top:8px"><button class="btn" data-act="dbexp"><i class="ti ti-download"></i>Download version '+BASE.version+'</button><button class="btn" data-act="limp"><i class="ti ti-upload"></i>Import database</button></div>'
  +'<input type="file" id="limpf" accept=".json,.zip,application/json,application/zip" hidden></div>'}
 function dbPage(){const q=DBQ.toLowerCase(),ci=n=>{const k=CATS.findIndex(c=>c[0]===n);return k<0?99:k};
@@ -188,6 +189,7 @@ function libAct(a,d,t){const id=curLib();
  else if(a==='limp')$('#limpf').click();
  else if(a==='dbsort'){DBS=DBS.k===d.k?{k:d.k,d:-DBS.d}:{k:d.k,d:1};render()}
  else if(a==='lnew'){const c=DBC||(CATS[0]||['Audio'])[0],nid2=newModelId('new model');putModel({id:nid2,category:c,brand:'',model:'',name:'New model',role:'gear',ports:[],qty:'',link:'',portsVerified:false,notes:'',photo:null,instructions:[]});location.hash='#/db/'+encodeURIComponent(nid2);setTimeout(()=>{const f=document.querySelector('[data-lf="name"]');if(f){f.focus();f.select()}},0)}
+ else if(a==='dbfolder'){repoDir(true,true).then(h=>{if(h)toast('Publish will write into '+h.name+'.')})}
  else if(a==='ldup'){const it=cl(dbItem(id)),n2=it.name+' (copy)',nid2=newModelId(n2);it.id=nid2;it.name=n2;it.docs=(it.docs||[]).map(dd=>{const c={...dd,id:'d'+nid()};if(c.file){c.file=c.file.replace('manuals/'+id+'/','manuals/'+nid2+'/');docGet(dd.id).then(b=>{if(b)docPut(c.id,b)})}return c});if(!it.docs.length)delete it.docs;delete it.base;delete it.dbsig;delete it.dbv;putModel(it);location.hash='#/db/'+encodeURIComponent(nid2);toast('Copy created as a new database model (draft)')}
  else if(a==='lreset'){const nw=!isBase(id);if(!twice('lr'+id,nw?'This throws away this new, unpublished model.':'This throws away your unpublished changes to this model.'))return true;delete LX.items[id];saveLib();applyLib();if(nw)location.hash='#/';else render();toast(nw?'New model discarded':'Draft changes discarded')}
  else if(a==='ldel'){if(!twice('ld'+id,'This marks the model to be removed from the database when you publish. Halls that use it keep their copies.'))return true;const nw=!isBase(id);if(nw)delete LX.items[id];else if(!LX.del.includes(id))LX.del.push(id);saveLib();applyLib();if(nw)location.hash='#/';else render();toast(nw?'New model discarded':'Marked for removal; publish to apply it.')}
@@ -286,17 +288,42 @@ function publishDb(){const P=dbPending();if(!P.n)return toast('There are no chan
  const db={version:nv,updated:d0,source:BASE.source||'',categories:CATS.map(c=>({name:c[0],icon:c[1]})),portTypes:BASE.portTypes||LIB.portTypes,cables:BASE.cables||LIB.cables,
   changelog:[Object.assign({version:nv,date:d0},DBBY.trim()?{by:DBBY.trim()}:{},{changes:notes.length?notes:['Updated.']})].concat(BASE.changelog||[]),items};
  try{localStorage.setItem('khdb_pub',JSON.stringify(db))}catch(e){return toast('This browser is out of space, so the database could not be published. Use smaller images and try again.')}
- PUB=db;BASE=db;setBaseCats();LX={items:{},del:[]};DBN=null;DBNE=false;saveLib();applyLib();exportDbZip(db);render();
- toast('Version '+nv+' published. Run python tools/update.py in this repo so KH Builder gets it.')}
+ PUB=db;BASE=db;setBaseCats();LX={items:{},del:[]};DBN=null;DBNE=false;saveLib();applyLib();render();publishOut(db)}
+/* Publish output (Alex, 2026-12-10: "Both"). With a connected repo folder (repoDir: the KH-Equipment-Database folder, picked once with
+   showDirectoryPicker, handle kept in IndexedDB kh-docs/files key '__repo'; Chrome and Edge) Publish writes the new version straight into it:
+   data/equipment (model files replaced like tools/equipment_db.py import), manuals, and the published equipment.js / equipment.json, so KH Builder
+   on this PC sees it at once. Then python tools/update.py --commit rebuilds and commits (later also deploys to GitHub Pages). Without a folder
+   (other browsers, or permission refused) it downloads kh-equipment-db.zip as before. */
+const FSOK=!!window.showDirectoryPicker;let REPO='';
+async function isRepo(h){try{await h.getFileHandle('build.py');const e=await (await h.getDirectoryHandle('data')).getDirectoryHandle('equipment');await e.getFileHandle('db.json');return true}catch(e){return false}}
+async function repoDir(ask,pick){if(!FSOK)return null;let h=pick?null:await docGet('__repo');
+ if(h){let s=await h.queryPermission({mode:'readwrite'});if(s!=='granted'&&ask)try{s=await h.requestPermission({mode:'readwrite'})}catch(e){}if(s==='granted'&&await isRepo(h)){REPO=h.name;return h}if(!ask)return null}
+ if(!ask)return null;try{h=await showDirectoryPicker({id:'khdb-repo',mode:'readwrite'})}catch(e){return null}
+ if(!await isRepo(h)){toast('That folder isn’t the KH-Equipment-Database repo (it needs build.py and data/equipment/db.json).');return null}
+ await docPut('__repo',h);REPO=h.name;render();return h}
+async function fsDir(root,ps,create){let d=root;for(const s of ps)d=await d.getDirectoryHandle(s,{create});return d}
+async function fsWrite(root,path,data){const ps=path.split('/'),n=ps.pop(),d=await fsDir(root,ps,true),w=await (await d.getFileHandle(n,{create:true})).createWritable();await w.write(data);await w.close()}
+async function writeRepo(root,DBO){const{files,miss,feed}=await dbFiles(DBO),eq=await fsDir(root,['data','equipment'],false);
+ for await(const[n,d]of eq.entries()){if(d.kind!=='directory'||n==='schema')continue;const gone=[];for await(const[fn]of d.entries())if(!files['data/equipment/'+n+'/'+fn])gone.push(fn);for(const fn of gone)await d.removeEntry(fn)}
+ for(const k of Object.keys(files))await fsWrite(root,k,files[k]);
+ const js=JSON.stringify(feed);await fsWrite(root,'equipment.json',js);
+ await fsWrite(root,'equipment.js','/* KH Equipment Database version '+DBO.version+': written by Publish, rebuilt by build.py */\nwindow.KH_EQUIPMENT_DB='+js+';\n');return miss}
+async function publishOut(db){const nv=db.version,h=await repoDir(true);
+ if(h){try{const miss=await writeRepo(h,db);return toast('Version '+nv+' published into '+h.name+'. KH Builder on this computer sees it now. Run python tools/update.py --commit there to rebuild and commit.'+(miss?' '+miss+' document file'+(miss>1?'s were':' was')+' not in this browser and should already be in the folder.':''))}
+  catch(e){toast('Could not write into '+h.name+' ('+e.message+'), so kh-equipment-db.zip was downloaded instead.')}}
+ await exportDbZip(db);toast('Version '+nv+' published and kh-equipment-db.zip downloaded. Run python tools/update.py --commit in the KH-Equipment-Database folder so KH Builder gets it.')}
 /* write kh-equipment-db.zip from a database object: data/equipment/db.json, one file per model (+ image), manuals; tools/equipment_db.py import applies it */
-async function exportDbZip(DBO){DBO=DBO||BASE;const files={},nv=DBO.version,d0=today(),ci=n=>{const k=(DBO.categories||[]).findIndex(c=>c.name===n);return k<0?99:k};
+async function dbFiles(DBO){const files={},feed=[],nv=DBO.version,d0=today(),ci=n=>{const k=(DBO.categories||[]).findIndex(c=>c.name===n);return k<0?99:k};
  files['data/equipment/db.json']=jfile({app:'kh-equipment-db',schema:1,version:nv,updated:DBO.updated||d0,source:DBO.source||'',categories:DBO.categories,portTypes:DBO.portTypes||LIB.portTypes,cables:DBO.cables||LIB.cables,changelog:DBO.changelog||[]});
  const its=DBO.items.slice().sort((a,b)=>ci(a.category)-ci(b.category)||a.name.toLowerCase().localeCompare(b.name.toLowerCase())||(a.id<b.id?-1:1));
- for(const it of its){const m=cl(it),dir='data/equipment/'+dslug(m.category)+'/';delete m.base;m.added=m.added||d0;m.updated=m.updated||d0;
+ for(const it of its){const m=cl(it),dir='data/equipment/'+dslug(m.category)+'/';delete m.base;m.added=m.added||d0;m.updated=m.updated||d0;const fm=cl(m);if(!hasImg(fm))delete fm.img;feed.push(fm);
   if(hasImg(m)){const mm=m.img.match(/^data:([^;,]+);base64,(.*)$/);if(mm){const ext=IMGX[mm[1]]||'.png',bin=atob(mm[2]),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);files[dir+m.id+ext]=u;m.img=m.id+ext}else delete m.img}else delete m.img;
   files[dir+m.id+'.json']=jfile(m)}
  let miss=0;for(const it of its)for(const dd of(it.docs||[]))if(dd.kind==='file'){const b=await docGet(dd.id);if(b)files[dd.file]=new Uint8Array(await b.arrayBuffer());else miss++}
  const man=docManifest(its);files['manuals/index.json']=jfile(man);
+ const F={app:'kh-equipment-db',schema:1,version:nv,updated:DBO.updated||d0,source:DBO.source||'',categories:DBO.categories,portTypes:DBO.portTypes||LIB.portTypes,cables:DBO.cables||LIB.cables,changelog:DBO.changelog||[],items:feed};
+ return{files,miss,n:its.length,feed:F}}
+async function exportDbZip(DBO){DBO=DBO||BASE;const{files,miss,n:nm}=await dbFiles(DBO),nv=DBO.version,its={length:nm};
  const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([zipStore(files)],{type:'application/zip'}));el.download='kh-equipment-db.zip';document.body.appendChild(el);el.click();el.remove();
  if(DBO===BASE&&!PUB)toast('Database version '+nv+' downloaded ('+its.length+' models).'+(miss?' '+miss+' document file'+(miss>1?'s were':' was')+' not in this browser and are expected in the repo already.':''))}
 
@@ -319,6 +346,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{const t=e.target;libChange(t,t.dataset)});
 document.addEventListener('input',e=>{const t=e.target;libInput(t,t.dataset)});
 window.addEventListener('hashchange',render);render();
+repoDir(false).then(h=>{if(h)render()});
 </script>
 </body>
 </html>

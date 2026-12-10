@@ -20,12 +20,18 @@ The master list of equipment models for [KH Builder](../KH-Builder): every model
 ## Editing and publishing
 
 1. Open `index.html`, turn on **Admin mode**, edit models (drafts stay in this browser).
-2. **Publish** on the database page: the new version is live in this editor at once and `kh-equipment-db.zip` downloads.
-3. `python tools/update.py --commit`: imports the newest `kh-equipment-db*.zip` from Downloads (refuses one that isn't newer), checks, rebuilds and commits locally. Without `--commit` it stops so you can review `git diff`. (By hand: `python tools/equipment_db.py import <zip>`, then `python build.py`.)
-4. Deploy (push to the published site). KH Builder always loads the latest `equipment.js`, and halls whose models changed see **Update available**.
+2. **Publish** on the database page. In Chrome or Edge, connect this folder once (**Choose folder** on the Publish card): Publish then writes the new version straight into it (`data/equipment`, `manuals`, `equipment.js`, `equipment.json`), and KH Builder on this computer sees it right away. In other browsers `kh-equipment-db.zip` downloads instead. KH Builder opened from file:// in the same browser also reads the editor's published version directly.
+3. `python tools/update.py --commit`: if Publish wrote into the folder, it checks, rebuilds and commits; otherwise it imports the newest `kh-equipment-db*.zip` from Downloads (refuses one that isn't newer) first. Without `--commit` it stops so you can review `git diff`. (By hand: `python tools/equipment_db.py import <zip>`, then `python build.py`.)
+4. `python tools/update.py --deploy`: the same, then pushes to GitHub so GitHub Pages serves the new version. KH Builder checks for new versions while it is open and shows a red **Equipment database update needed** bar; halls whose models changed see **Update available**.
+
+## Publishing to GitHub Pages (not set up yet)
+
+1. Create the GitHub repo `tyeten/KH-Equipment-Database` and add it: `git remote add origin https://github.com/tyeten/KH-Equipment-Database.git`, then `git push -u origin main`.
+2. On GitHub: Settings, Pages, Source: Deploy from a branch, `main`, `/ (root)`. The built files (`index.html`, `equipment.js`, `equipment.json`) are committed, and `.nojekyll` makes Pages serve the folder as is.
+3. From then on `python tools/update.py --deploy` publishes each new version. The site is `https://tyeten.github.io/KH-Equipment-Database/`, which is KH Builder's default web address.
 
 ## How KH Builder finds it
 
-KH Builder tries, in order: the address set on its Equipment database page (Database source), then `../KH-Equipment-Database/equipment.js` (this repo cloned next to KH-Builder, for development), then the published site (`https://tyeten.github.io/KH-Equipment-Database/equipment.js`, once deployed). The last copy it loaded is kept in the browser for offline use.
+KH Builder tries, in order: the address set in the Database source box at the bottom of its Equipment Configurator, then `../KH-Equipment-Database/equipment.js` (this repo cloned next to KH-Builder, for development), then the published site (`https://tyeten.github.io/KH-Equipment-Database/equipment.js`, once deployed). The last copy it loaded is kept in the browser for offline use.
 
 Manual files are served beside `equipment.js` (`manuals/<model-id>/...`), so KH Builder opens them from the same place.
