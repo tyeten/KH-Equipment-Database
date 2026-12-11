@@ -1,0 +1,24 @@
+{
+ "id": "u_testing_db_update_2_copy",
+ "category": "Audio",
+ "brand": "",
+ "model": "",
+ "name": "**Testing DB Update #3",
+ "role": "gear",
+ "ports": [
+  {
+   "id": "pimxi5bbwx1",
+   "label": "HDMI",
+   "dir": "in",
+   "type": "hdmi"
+  }
+ ],
+ "qty": "",
+ "link": "",
+ "portsVerified": false,
+ "notes": "",
+ "photo": null,
+ "instructions": [],
+ "updated": "2026-12-11",
+ "added": "2026-12-11"
+}
