@@ -32,10 +32,19 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.13'
 
+      # On failure the last lines of the output become an error note on the run's summary page, so the reason
+      # shows without opening the log.
       - name: Check and build the database
-        run: python build.py
+        run: |
+          set +e
+          python build.py > build.log 2>&1; s=$?
+          cat build.log
+          if [ $s -ne 0 ]; then
+            echo "::error title=The database check failed, so the live site was not changed::$(tail -n 25 build.log | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g')"
+            exit $s
+          fi
 
       - name: Commit the built files back to main
         run: |
