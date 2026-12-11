@@ -89,7 +89,7 @@ def main():
             elif d.get('kind') == 'file':
                 p = ROOT / (d.get('file') or '')
                 if not d.get('file') or not p.is_file():
-                    problems.append(f"{it['id']}: missing uploaded file {d.get('file')} (export the database zip from the app in Admin mode and apply it with tools/equipment_db.py import)")
+                    problems.append(f"{it['id']}: missing uploaded file {d.get('file')} (publish again from the editor in the browser that uploaded it)")
                     continue
                 b = p.read_bytes()
                 if d.get('sha256') != sha(b) or d.get('size') != len(b):

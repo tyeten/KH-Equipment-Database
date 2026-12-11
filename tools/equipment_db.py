@@ -11,11 +11,10 @@ Layout (see data/equipment/README.md):
 Commands:
   python tools/equipment_db.py check            validate every file against the schema and cross-check ids, types, files
   python tools/equipment_db.py index            rebuild index.json (also moves model files whose category changed)
-  python tools/equipment_db.py import <zip>     apply a kh-equipment-db.zip exported from the app in Admin mode
   python tools/equipment_db.py split <library.json>   one-time: build data/equipment from an old library.json
 build.py calls assemble() to embed the database in index.html (the editor) and to write equipment.json and equipment.js (the feed KH Builder reads).
 """
-import base64, json, mimetypes, pathlib, re, shutil, sys, zipfile
+import base64, json, mimetypes, pathlib, re, shutil, sys
 from datetime import date, datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -235,33 +234,6 @@ def split(src):
     write_index(h)
 
 
-def import_zip(zp):
-    """apply kh-equipment-db.zip: replace data/equipment (schema files kept), copy manuals"""
-    z = zipfile.ZipFile(zp)
-    names = z.namelist()
-    if 'data/equipment/db.json' not in names:
-        sys.exit('not an equipment database zip (no data/equipment/db.json)')
-    for p, _ in model_files():
-        p.unlink()
-    for p in DB.glob('*/*'):
-        if p.parent.name != 'schema' and p.suffix != '.json':
-            p.unlink()
-    for n in names:
-        if n.endswith('/') or n.startswith('data/equipment/schema/'):
-            continue
-        if not (n.startswith('data/equipment/') or n.startswith('manuals/')):
-            print('skipped', n)
-            continue
-        t = ROOT / n
-        t.parent.mkdir(parents=True, exist_ok=True)
-        t.write_bytes(z.read(n))
-    for d in list(DB.iterdir()):
-        if d.is_dir() and d.name != 'schema' and not any(d.iterdir()):
-            d.rmdir()
-    write_index()
-    return check()
-
-
 if __name__ == '__main__':
     a = sys.argv[1:]
     if not a or a[0] == 'check':
@@ -270,8 +242,6 @@ if __name__ == '__main__':
         write_index()
     elif a[0] == 'split' and len(a) > 1:
         split(a[1])
-    elif a[0] == 'import' and len(a) > 1:
-        sys.exit(0 if import_zip(a[1]) else 1)
     else:
         print(__doc__)
         sys.exit(2)

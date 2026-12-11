@@ -8,5 +8,5 @@ Manuals, spec sheets, quick starts and install guides for the equipment models i
 
 ## Adding documents
 1. In the database editor (`index.html`), turn on Admin mode, open a model > Documents. Upload a file or add a link.
-2. Publish (or Download version N) on the database page. It downloads `kh-equipment-db.zip` (the database files, the uploaded files under `manuals/`, and `manuals/index.json`). Apply it with `python tools/equipment_db.py import kh-equipment-db.zip`.
-3. Run `python tools/fetch_manuals.py` to download copies of linked documents and rebuild `index.json`, then `python build.py`.
+2. Publish on the database page (live site, with your GitHub key). The uploaded files go to GitHub under `manuals/`, with `manuals/index.json`.
+3. To keep copies of linked documents, Claude can run `python tools/fetch_manuals.py` (downloads them and rebuilds `index.json`), then `python build.py`, and commit.

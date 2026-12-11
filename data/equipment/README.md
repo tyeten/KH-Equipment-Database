@@ -19,14 +19,13 @@ Model fields: `id` (stable, never renamed: halls, connections and manuals refer 
 ```
 python tools/equipment_db.py check     # schema + cross checks: unique ids, jack types, categories, folders, image and manual files, index
 python tools/equipment_db.py index     # rebuild index.json; moves a model file whose category changed
-python tools/equipment_db.py import kh-equipment-db.zip   # apply an export from the app (below), then index + check
 python build.py                        # check, index, write index.html, equipment.json, equipment.js (refuses to build if check fails)
 python tools/fetch_manuals.py          # download linked manuals, fill size/sha256 on model files, rebuild manuals/index.json
 ```
 
 ## Who edits what
 
-- **The database is only edited in this repo's editor (`index.html`), in Admin mode.** Edits are drafts on that device. **Publish** makes the next version live in that editor at once and downloads `kh-equipment-db.zip`; apply it here with `tools/equipment_db.py import`, review the git diff, build, commit and deploy so KH Builder gets it.
+- **The database is only edited in this repo's editor (`index.html`), in Admin mode.** Edits are drafts on that device. **Publish** (only on the live site, with a GitHub key) sends the next version to GitHub as one commit; the Check and publish Action checks and builds it, then KH Builder gets it. The only other way to publish is Claude committing and pushing for the owner. There is no Python publishing.
 - **Halls (KH Builder) never write to the database.** Adding a model to a hall gives the hall its own copy (saved and exported with the hall). The configurator, device page and graphical editor change only that copy, and every card of that model in the hall shares it.
 - **Updates.** When a published version changes a model a hall uses, the configurator marks it "Update available"; the user chooses to update the hall copy (connections to jacks that no longer exist are removed).
 - Hall setups record the database version they were saved with (`dbv`), and importing a setup made with another version says so.

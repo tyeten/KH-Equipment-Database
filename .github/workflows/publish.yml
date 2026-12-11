@@ -1,6 +1,6 @@
 # Check, build and publish the equipment database.
 #
-# Runs on every push to main (the editor's Publish button, tools/update.py --deploy, or a normal git push).
+# Runs on every push to main (the editor's Publish button on the live site, or a commit Claude pushes for the owner).
 # 1. build.py checks the database (tools/equipment_db.py check) and stops if it has problems:
 #    then nothing is deployed and the live site keeps the last good version.
 # 2. The built files (index.html, equipment.json, equipment.js, data/equipment/index.json) are committed back
