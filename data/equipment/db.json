@@ -1,7 +1,7 @@
 {
  "app": "kh-equipment-db",
  "schema": 1,
- "version": 15,
+ "version": 16,
  "updated": "2026-12-11",
  "source": "LDC_LV_AV_Items.xlsx",
  "categories": [
@@ -269,6 +269,13 @@
   }
  ],
  "changelog": [
+  {
+   "version": 16,
+   "date": "2026-12-11",
+   "changes": [
+    "Removed: **Testing DB Update #1, **Testing DB Update #2, **Testing DB Update #3, **Testing DB Update #4."
+   ]
+  },
   {
    "version": 15,
    "date": "2026-12-11",
