@@ -12,23 +12,47 @@ The master list of equipment models for [KH Builder](../KH-Builder): every model
 | `equipment.js` | The same, as a script that sets `window.KH_EQUIPMENT_DB`. KH Builder loads this one, because a script tag also works when KH Builder is opened from a file. |
 | `data/equipment/` | The database: `db.json` + one JSON file per model (see its README). |
 | `manuals/` | Manuals and spec sheets per model (see its README). |
-| `tools/update.py` | One command after Publish: import the newest zip from Downloads, rebuild, optionally commit. |
+| `tools/update.py` | Publishing without a key: import the newest zip from Downloads, rebuild, optionally commit and push. |
+| `.github/workflows/publish.yml` | GitHub Action: checks and builds every push to `main`, then deploys GitHub Pages. |
 | `tools/equipment_db.py` | `check`, `index`, `import <zip>`, `split`. |
 | `tools/fetch_manuals.py` | Downloads linked manuals into `manuals/` and rebuilds `manuals/index.json`. |
 | `build.py` | Checks the database, then writes `index.html`, `equipment.json`, `equipment.js`. |
 
-## Editing and publishing
+## Who can publish
+
+Anyone can **read** this repo and open the editor, but only GitHub accounts the owner has invited as collaborators can **publish**. Edits made by anyone else stay in their own browser. Every push to `main` runs the **Check and publish** GitHub Action (`.github/workflows/publish.yml`): it checks the database, builds it, commits the built files back, and only then updates the live site. If the check fails, nothing changes for KH Builder: the last good version stays live. A rule on `main` blocks force-pushes and deletion, so every earlier version can always be restored.
+
+## Publishing from the editor
+
+For invited editors. You need no Python or git, only Chrome, Edge or another modern browser.
+
+**Once, to get a key:**
+1. Accept the invitation email from GitHub (or open https://github.com/tyeten/KH-Equipment-Database/invitations).
+2. On GitHub, click your picture (top right), then **Settings** > **Developer settings** > **Personal access tokens** > **Tokens (classic)** > **Generate new token (classic)**.
+3. Note: `KH Equipment Database`. Expiration: **90 days**. Tick only **public_repo**. Click **Generate token** and copy the key (it starts with `ghp_`). GitHub shows it only once.
+4. Open the editor (https://tyeten.github.io/KH-Equipment-Database/), turn on **Admin mode**, paste the key into **Publish to GitHub** on the Publish card and click **Save key**.
+
+The key is kept only in that browser. Treat it like a password: don't email it or save it on a shared computer. When it expires, make a new one the same way. **Forget my key** removes it from the browser; to cancel it everywhere, delete it on GitHub under Tokens (classic).
+
+**Each time:** edit models, write change notes, click **Publish version N**. The new version goes to GitHub with your name on it, and the live site and every KH Builder get it a minute or two later. **See publish progress** shows the check: a green tick means it is live, a red cross means the check found a problem and the previous version stays live (open the run to read what was wrong, fix it in the editor and publish again).
+
+If someone else published since you opened the page, Publish refuses and keeps your changes: reload a few minutes later, then publish again.
+
+## Publishing without a key (Python)
 
 1. Open `index.html`, turn on **Admin mode**, edit models (drafts stay in this browser).
-2. **Publish** on the database page. In Chrome or Edge, connect this folder once (**Choose folder** on the Publish card): Publish then writes the new version straight into it (`data/equipment`, `manuals`, `equipment.js`, `equipment.json`), and KH Builder on this computer sees it right away. In other browsers `kh-equipment-db.zip` downloads instead. KH Builder opened from file:// in the same browser also reads the editor's published version directly.
-3. `python tools/update.py --commit`: if Publish wrote into the folder, it checks, rebuilds and commits; otherwise it imports the newest `kh-equipment-db*.zip` from Downloads (refuses one that isn't newer) first. Without `--commit` it stops so you can review `git diff`. (By hand: `python tools/equipment_db.py import <zip>`, then `python build.py`.)
-4. `python tools/update.py --deploy`: the same, then pushes to GitHub so GitHub Pages serves the new version. KH Builder checks for new versions while it is open and shows a red **Equipment database update needed** bar; halls whose models changed see **Update available**.
+2. **Publish** on the database page. In Chrome or Edge, connect this folder once (**Choose folder** on the Publish card): Publish then writes the new version straight into it. In other browsers `kh-equipment-db.zip` downloads instead.
+3. `python tools/update.py --commit`: checks, rebuilds and commits (importing the newest `kh-equipment-db*.zip` from Downloads first if Publish didn't write into the folder). Without `--commit` it stops so you can review `git diff`.
+4. `python tools/update.py --deploy`: the same, then pushes to GitHub (needs your own GitHub sign-in on this computer, as an invited collaborator). The GitHub Action then checks and publishes it.
 
-## Publishing to GitHub Pages (not set up yet)
+## Owner setup on GitHub (one time)
 
-1. Create the GitHub repo `tyeten/KH-Equipment-Database` and add it: `git remote add origin https://github.com/tyeten/KH-Equipment-Database.git`, then `git push -u origin main`.
-2. On GitHub: Settings, Pages, Source: Deploy from a branch, `main`, `/ (root)`. The built files (`index.html`, `equipment.js`, `equipment.json`) are committed, and `.nojekyll` makes Pages serve the folder as is.
-3. From then on `python tools/update.py --deploy` publishes each new version. The site is `https://tyeten.github.io/KH-Equipment-Database/`, which is KH Builder's default web address.
+1. **Two-step sign-in:** your picture > **Settings** > **Password and authentication** > **Enable two-factor authentication**. Save the recovery codes.
+2. **Pages from the Action:** repo **Settings** > **Pages** > **Build and deployment** > Source: **GitHub Actions**.
+3. **Protect `main`:** repo **Settings** > **Rules** > **Rulesets** > **New ruleset** > **New branch ruleset**. Name `Protect main`, Enforcement status **Active**, Target branches > **Add target** > **Include default branch**. Leave **Restrict deletions** and **Block force pushes** ticked, untick everything else, **Create**.
+4. **Invite editors:** repo **Settings** > **Collaborators** > **Add people**, type their GitHub user name. To remove someone, click **Remove** there; their key stops working on this repo at once.
+
+The site is `https://tyeten.github.io/KH-Equipment-Database/`, which is KH Builder's default web address.
 
 ## How KH Builder finds it
 

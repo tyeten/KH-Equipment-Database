@@ -125,12 +125,13 @@ function dbPending(){const ed=[],nw=[],dl=[];Object.keys(LX.items).forEach(id=>{
 function dbNotes(P){const o=[];if(P.nw.length)o.push('Added: '+P.nw.join(', ')+'.');if(P.ed.length)o.push('Changed: '+P.ed.join(', ')+'.');if(P.dl.length)o.push('Removed: '+P.dl.join(', ')+'.');if(P.cats)o.push('Categories changed.');return o.join('\n')}
 function dbAdminCard(){const P=dbPending(),nv=BASE.version+1;if(DBN===null||!DBNE)DBN=dbNotes(P);
  return'<div class="card" style="margin-bottom:12px;border-color:var(--ac)"><b style="font-weight:500"><i class="ti ti-shield-check"></i> Publish database changes</b>'
- +(P.n?'<p class="muted" style="margin:4px 0 8px">'+P.n+' unpublished change'+(P.n>1?'s':'')+' since version '+BASE.version+': '+[P.nw.length?P.nw.length+' new':'',P.ed.length?P.ed.length+' edited':'',P.dl.length?P.dl.length+' removed':'',P.cats?'categories':''].filter(Boolean).join(', ')+'. Only this page shows them until you publish. Publish makes version '+nv+' live on this page right away and '+(REPO?'writes it into the '+esc(REPO)+' folder, where KH Builder on this computer picks it up at once.':'downloads kh-equipment-db.zip: run python tools/update.py in the KH-Equipment-Database folder so KH Builder picks it up.')+'</p>'
+ +(P.n?'<p class="muted" style="margin:4px 0 8px">'+P.n+' unpublished change'+(P.n>1?'s':'')+' since version '+BASE.version+': '+[P.nw.length?P.nw.length+' new':'',P.ed.length?P.ed.length+' edited':'',P.dl.length?P.dl.length+' removed':'',P.cats?'categories':''].filter(Boolean).join(', ')+'. Only this page shows them until you publish. Publish makes version '+nv+' live on this page right away and '+(GH.token?'sends it to GitHub as <b style="font-weight:500">'+esc(GH.login)+'</b>; the live site and every KH Builder get it a minute or two later, once GitHub’s automatic check passes.':REPO?'writes it into the '+esc(REPO)+' folder, where KH Builder on this computer picks it up at once.':'downloads kh-equipment-db.zip: run python tools/update.py in the KH-Equipment-Database folder so KH Builder picks it up.')+'</p>'
   +'<label class="muted" style="display:block;font-size:13px;margin-bottom:3px">Change notes for version '+nv+' (one per line)</label><textarea class="field" data-dbn rows="3">'+esc(DBN)+'</textarea>'
   +'<div class="row" style="margin-top:8px"><input class="field" style="flex:1;min-width:160px;width:auto" data-dbby value="'+esc(DBBY)+'" placeholder="Changed by (optional)" aria-label="Changed by"></div>'
   +'<div class="row" style="margin-top:8px"><button class="btn pri" data-act="dbpub"><i class="ti ti-cloud-upload"></i>Publish version '+nv+'</button><button class="btn" data-act="dbdiscard"><i class="ti ti-arrow-back-up"></i>Discard changes</button></div>'
  :'<p class="muted" style="margin:4px 0 8px">No unpublished changes. Add a model with New model, or open a model to edit it.</p>')
- +(FSOK?'<p class="muted" style="margin:10px 0 0;font-size:13px"><i class="ti ti-folder"></i> '+(REPO?'Publish writes into the folder <b style="font-weight:500">'+esc(REPO)+'</b>. <button class="btn sm" data-act="dbfolder">Change folder</button>':'Connect the KH-Equipment-Database folder on this computer and Publish writes new versions straight into it. <button class="btn sm" data-act="dbfolder">Choose folder</button>')+'</p>':'<p class="muted" style="margin:10px 0 0;font-size:13px">Open this page in Chrome or Edge to publish straight into the KH-Equipment-Database folder.</p>')
+ +ghCard()
+ +(GH.token?'':FSOK?'<p class="muted" style="margin:10px 0 0;font-size:13px"><i class="ti ti-folder"></i> '+(REPO?'Publish writes into the folder <b style="font-weight:500">'+esc(REPO)+'</b>. <button class="btn sm" data-act="dbfolder">Change folder</button>':'Connect the KH-Equipment-Database folder on this computer and Publish writes new versions straight into it. <button class="btn sm" data-act="dbfolder">Choose folder</button>')+'</p>':'<p class="muted" style="margin:10px 0 0;font-size:13px">Open this page in Chrome or Edge to publish straight into the KH-Equipment-Database folder.</p>')
  +'<div class="row" style="margin-top:8px"><button class="btn" data-act="dbexp"><i class="ti ti-download"></i>Download version '+BASE.version+'</button><button class="btn" data-act="limp"><i class="ti ti-upload"></i>Import database</button></div>'
  +'<input type="file" id="limpf" accept=".json,.zip,application/json,application/zip" hidden></div>'}
 function dbPage(){const q=DBQ.toLowerCase(),ci=n=>{const k=CATS.findIndex(c=>c[0]===n);return k<0?99:k};
@@ -190,7 +191,9 @@ function libAct(a,d,t){const id=curLib();
  if(CHACT.has(a)&&!ADMIN)return toast('Turn on Admin mode to change the equipment database.'),true;
  if(a==='admin'){ADMIN=!ADMIN;try{localStorage.setItem('khdb_admin',ADMIN?'1':'0')}catch(e){}render();toast(ADMIN?'Admin mode on: open a model to edit it, then publish.':'Admin mode off: the equipment database is read-only.');return true}
  if(a==='dbexp'){exportDbZip(BASE);return true}
- if(a==='dbpub'){publishDb();return true}
+ if(a==='dbpub'){GH.token?ghPublish():publishDb();return true}
+ if(a==='ghsave'){ghSave();return true}
+ if(a==='ghforget'){if(!twice('ghforget','This removes your GitHub key from this browser. Publish then downloads a zip instead.'))return true;GH={};try{localStorage.removeItem('khdb_gh')}catch(e){}render();toast('GitHub key removed from this browser.');return true}
  if(a==='dbdiscard'){if(!twice('dbdiscard','This throws away every database change made on this device (edited, new and deleted models, categories).'))return true;LX={items:{},del:[]};DBN=null;DBNE=false;saveLib();applyLib();render();toast('Database drafts discarded');return true}
  if(a==='dopen')openDoc(d.mid,d.did);
  else if(a==='dfup')$('#dfile').click();
@@ -291,14 +294,14 @@ const dslug=v=>String(v).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$
 const jfile=o=>JSON.stringify(o,null,1)+'\n';
 /* Admin mode: write kh-equipment-db.zip = data/equipment/db.json, one file per model (+ image), manuals; tools/equipment_db.py import applies it */
 /* Publish (Admin mode): the database with drafts becomes the next version, live in this browser at once (PUB); drafts are cleared; the zip downloads */
-function publishDb(){const P=dbPending();if(!P.n)return toast('There are no changes to publish.');const nv=BASE.version+1,d0=today();
+function publishDb(out){const P=dbPending();if(!P.n)return toast('There are no changes to publish.');const nv=BASE.version+1,d0=today();
  const notes=(DBN===null?dbNotes(P):DBN).split('\n').map(x=>x.trim()).filter(Boolean),ci=n=>{const k=CATS.findIndex(c=>c[0]===n);return k<0?99:k};
  const items=dbList().filter(i=>!LX.del.includes(i.id)).map(cl).sort((a,b)=>ci(a.category)-ci(b.category)||a.name.toLowerCase().localeCompare(b.name.toLowerCase())||(a.id<b.id?-1:1));
  items.forEach(m=>{m.added=m.added||d0;m.updated=m.updated||d0});
  const db={version:nv,updated:d0,source:BASE.source||'',categories:CATS.map(c=>({name:c[0],icon:c[1]})),portTypes:BASE.portTypes||LIB.portTypes,cables:BASE.cables||LIB.cables,
   changelog:[Object.assign({version:nv,date:d0},DBBY.trim()?{by:DBBY.trim()}:{},{changes:notes.length?notes:['Updated.']})].concat(BASE.changelog||[]),items};
  try{localStorage.setItem('khdb_pub',JSON.stringify(db))}catch(e){return toast('This browser is out of space, so the database could not be published. Use smaller images and try again.')}
- PUB=db;BASE=db;setBaseCats();LX={items:{},del:[]};DBN=null;DBNE=false;saveLib();applyLib();render();publishOut(db)}
+ PUB=db;BASE=db;setBaseCats();LX={items:{},del:[]};DBN=null;DBNE=false;saveLib();applyLib();render();return (out||publishOut)(db)}
 /* Publish output (Alex, 2026-12-10: "Both"). With a connected repo folder (repoDir: the KH-Equipment-Database folder, picked once with
    showDirectoryPicker, handle kept in IndexedDB kh-docs/files key '__repo'; Chrome and Edge) Publish writes the new version straight into it:
    data/equipment (model files replaced like tools/equipment_db.py import), manuals, and the published equipment.js / equipment.json, so KH Builder
@@ -322,6 +325,44 @@ async function publishOut(db){const nv=db.version,h=await repoDir(true);
  if(h){try{const miss=await writeRepo(h,db);return toast('Version '+nv+' published into '+h.name+'. KH Builder on this computer sees it now. Run python tools/update.py --commit there to rebuild and commit.'+(miss?' '+miss+' document file'+(miss>1?'s were':' was')+' not in this browser and should already be in the folder.':''))}
   catch(e){toast('Could not write into '+h.name+' ('+e.message+'), so kh-equipment-db.zip was downloaded instead.')}}
  await exportDbZip(db);toast('Version '+nv+' published and kh-equipment-db.zip downloaded. Run python tools/update.py --commit in the KH-Equipment-Database folder so KH Builder gets it.')}
+/* Publish to GitHub (Alex, 2026-12-11: named editors publish directly, no Python). Each editor pastes a GitHub key once (classic token with
+   public_repo scope, kept only in this browser: localStorage khdb_gh {token,login}); ghSave checks it can push to GHR. ghPublish checks the
+   live repo first (refuses, drafts kept, when someone published a newer version since this page loaded), then publishDb makes the version and
+   ghCommit sends it as one commit on main through the Git Data API: only changed files are uploaded (git blob sha compared), model files
+   that are no longer in the database are deleted (like writeRepo), manuals are only added. The GitHub Action (.github/workflows/publish.yml)
+   then checks and builds it and deploys GitHub Pages only when the check passes. If GitHub refuses, the zip downloads so nothing is lost. */
+const GHR='tyeten/KH-Equipment-Database',GHB='main',GHAPI='https://api.github.com';let GH={};try{GH=JSON.parse(localStorage.getItem('khdb_gh')||'{}')||{}}catch(e){GH={}}
+function ghCard(){return'<div style="margin:10px 0 0;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-weight:500;font-size:14px"><i class="ti ti-brand-github"></i> Publish to GitHub</b>'
+ +(GH.token?'<p class="muted" style="margin:4px 0 0;font-size:13px">Publish sends new versions to <b style="font-weight:500">'+esc(GHR)+'</b> as <b style="font-weight:500">'+esc(GH.login)+'</b>. <a href="https://github.com/'+GHR+'/actions" target="_blank" rel="noopener">See publish progress</a> <button class="btn sm" data-act="ghforget">Forget my key</button></p>'
+ :'<p class="muted" style="margin:4px 0 6px;font-size:13px">Editors invited to the database on GitHub can publish from here: paste your GitHub key once (it stays in this browser only). <a href="https://github.com/'+GHR+'#publishing-from-the-editor" target="_blank" rel="noopener">How to get a key</a></p>'
+  +'<div class="row"><input class="field" type="password" autocomplete="off" style="flex:1;min-width:200px;width:auto" data-ghkey placeholder="GitHub key (starts with ghp_)" aria-label="GitHub key"><button class="btn" data-act="ghsave"><i class="ti ti-key"></i>Save key</button></div>')+'</div>'}
+async function gh(method,path,body,tok){const r=await fetch(GHAPI+path,{method,headers:{Authorization:'Bearer '+(tok||GH.token),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.message||('HTTP '+r.status));e.status=r.status;throw e}return j}
+function ghWhy(e){return e.status===401?'GitHub didn’t accept the key (wrong, expired or deleted). Make a new key and save it again.':e.status===403||e.status===404?'This key can’t write to '+GHR+'. Ask the owner to invite your GitHub account, accept the invitation, and make sure the key has the public_repo box ticked.':'GitHub said: '+e.message}
+async function ghSave(){const el=document.querySelector('[data-ghkey]'),tok=el&&el.value.trim();if(!tok)return toast('Paste your GitHub key first.');
+ try{const u=await gh('GET','/user',null,tok),rp=await gh('GET','/repos/'+GHR,null,tok);if(!rp.permissions||!rp.permissions.push)return toast('That key belongs to '+u.login+', who can’t write to '+GHR+'. Ask the owner to invite '+u.login+' and accept the invitation.');
+  GH={token:tok,login:u.login};localStorage.setItem('khdb_gh',JSON.stringify(GH));render();toast('Key saved. Publish now sends new versions to GitHub as '+u.login+'.')}catch(e){toast(ghWhy(e))}}
+const b64=u=>{let s='';for(let k=0;k<u.length;k+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(k,k+0x8000));return btoa(s)};
+async function gitSha(u){const h=new TextEncoder().encode('blob '+u.length+'\0'),a=new Uint8Array(h.length+u.length);a.set(h);a.set(u,h.length);return [...new Uint8Array(await crypto.subtle.digest('SHA-1',a))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function ghState(){const ref=await gh('GET','/repos/'+GHR+'/git/ref/heads/'+GHB),cm=await gh('GET','/repos/'+GHR+'/git/commits/'+ref.object.sha),tr=await gh('GET','/repos/'+GHR+'/git/trees/'+cm.tree.sha+'?recursive=1');
+ const e=tr.tree.find(x=>x.path==='data/equipment/db.json');let v=0;if(e){const b=await gh('GET','/repos/'+GHR+'/git/blobs/'+e.sha);v=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b.content.replace(/\n/g,'')),c=>c.charCodeAt(0)))).version||0}
+ return{head:ref.object.sha,tree:cm.tree.sha,entries:tr.tree,truncated:tr.truncated,version:v}}
+let GHBUSY=false;
+async function ghPublish(){if(GHBUSY)return;if(!dbPending().n)return toast('There are no changes to publish.');GHBUSY=true;toast('Checking GitHub…');
+ try{let st;try{st=await ghState()}catch(e){return toast(ghWhy(e)+' Nothing was published; your changes are still here.')}
+  if(st.truncated)return toast('GitHub sent an incomplete file list, so nothing was published. Try again later.');
+  if(st.version>BASE.version)return toast('Someone published version '+st.version+' since this page loaded (this page has '+BASE.version+'). Nothing was published; your changes are still here. Reload the page in a few minutes to get version '+st.version+', then publish again.');
+  await publishDb(db=>ghCommit(db,st))}finally{GHBUSY=false}}
+async function ghCommit(db,st){const nv=db.version;toast('Sending version '+nv+' to GitHub…');
+ try{const{files,miss}=await dbFiles(db),te=new TextEncoder(),have={},tree=[];st.entries.forEach(x=>{if(x.type==='blob')have[x.path]=x.sha});
+  for(const p of Object.keys(files)){const u=typeof files[p]==='string'?te.encode(files[p]):files[p];if(have[p]===await gitSha(u))continue;
+   const b=await gh('POST','/repos/'+GHR+'/git/blobs',{content:b64(u),encoding:'base64'});tree.push({path:p,mode:'100644',type:'blob',sha:b.sha})}
+  for(const p of Object.keys(have)){const s=p.split('/');if(s.length===4&&s[0]==='data'&&s[1]==='equipment'&&s[2]!=='schema'&&!files[p])tree.push({path:p,mode:'100644',type:'blob',sha:null})}
+  const ch=(db.changelog[0]||{}).changes||[],by=(db.changelog[0]||{}).by;
+  const t=await gh('POST','/repos/'+GHR+'/git/trees',{base_tree:st.tree,tree}),c=await gh('POST','/repos/'+GHR+'/git/commits',{message:'Equipment database version '+nv+'\n\n'+ch.join('\n')+(by?'\n\nChanged by: '+by:''),tree:t.sha,parents:[st.head]});
+  await gh('PATCH','/repos/'+GHR+'/git/refs/heads/'+GHB,{sha:c.sha,force:false});
+  toast('Version '+nv+' sent to GitHub as '+GH.login+'. The live site and every KH Builder get it in a minute or two, once the automatic check passes.'+(miss?' '+miss+' document file'+(miss>1?'s were':' was')+' not in this browser and should already be on GitHub.':''),'See progress',()=>window.open('https://github.com/'+GHR+'/actions','_blank','noopener'))}
+ catch(e){await exportDbZip(db);toast((e.status===422?'Someone else published at the same moment, so GitHub refused version '+nv+'.':ghWhy(e))+' Version '+nv+' is live on this page only and kh-equipment-db.zip was downloaded so nothing is lost. Reload in a few minutes and publish again, or send the zip to the owner.')}}
 /* write kh-equipment-db.zip from a database object: data/equipment/db.json, one file per model (+ image), manuals; tools/equipment_db.py import applies it */
 async function dbFiles(DBO){const files={},feed=[],nv=DBO.version,d0=today(),ci=n=>{const k=(DBO.categories||[]).findIndex(c=>c.name===n);return k<0?99:k};
  files['data/equipment/db.json']=jfile({app:'kh-equipment-db',schema:1,version:nv,updated:DBO.updated||d0,source:DBO.source||'',categories:DBO.categories,portTypes:DBO.portTypes||LIB.portTypes,cables:DBO.cables||LIB.cables,changelog:DBO.changelog||[]});

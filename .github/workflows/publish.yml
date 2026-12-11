@@ -1,0 +1,66 @@
+# Check, build and publish the equipment database.
+#
+# Runs on every push to main (the editor's Publish button, tools/update.py --deploy, or a normal git push).
+# 1. build.py checks the database (tools/equipment_db.py check) and stops if it has problems:
+#    then nothing is deployed and the live site keeps the last good version.
+# 2. The built files (index.html, equipment.json, equipment.js, data/equipment/index.json) are committed back
+#    to main when they changed, so the repo always matches what is live.
+# 3. GitHub Pages is deployed from the built files.
+#
+# Needs: repo Settings > Pages > Build and deployment > Source = "GitHub Actions".
+name: Check and publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check and build the database
+        run: python build.py
+
+      - name: Commit the built files back to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html equipment.json equipment.js data/equipment/index.json
+          if git diff --cached --quiet; then
+            echo "Built files already up to date."
+          else
+            git commit -m "Build equipment database version $(python -c "import json;print(json.load(open('data/equipment/db.json'))['version'])")"
+            git pull --rebase origin main && git push origin HEAD:main || echo "::warning::Could not push the built files (main moved); the next run will."
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
