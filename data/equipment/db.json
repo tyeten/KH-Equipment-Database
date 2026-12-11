@@ -1,8 +1,8 @@
 {
  "app": "kh-equipment-db",
  "schema": 1,
- "version": 10,
- "updated": "2026-12-10",
+ "version": 11,
+ "updated": "2026-12-11",
  "source": "LDC_LV_AV_Items.xlsx",
  "categories": [
   {
@@ -269,6 +269,14 @@
   }
  ],
  "changelog": [
+  {
+   "version": 11,
+   "date": "2026-12-11",
+   "by": "AAC",
+   "changes": [
+    "Added: **Testing DB Update #2."
+   ]
+  },
   {
    "version": 10,
    "date": "2026-12-10",

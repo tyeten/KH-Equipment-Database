@@ -1,8 +1,8 @@
 {
  "app": "kh-equipment-index",
- "dbVersion": 10,
- "generated": "2026-12-10T22:46:15+00:00",
- "count": 60,
+ "dbVersion": 11,
+ "generated": "2026-12-11T16:59:06+00:00",
+ "count": 61,
  "models": [
   {
    "id": "u_new_model_4",
@@ -16,6 +16,19 @@
    "docs": 0,
    "added": "2026-12-10",
    "updated": "2026-12-10"
+  },
+  {
+   "id": "u_testing_db_update_1_copy",
+   "name": "**Testing DB Update #2",
+   "category": "Audio",
+   "brand": "",
+   "model": "",
+   "file": "audio/u_testing_db_update_1_copy.json",
+   "img": null,
+   "jacks": 1,
+   "docs": 0,
+   "added": "2026-12-11",
+   "updated": "2026-12-11"
   },
   {
    "id": "blank1u",
