@@ -1,7 +1,7 @@
 {
  "app": "kh-equipment-index",
- "dbVersion": 12,
- "generated": "2026-12-11T17:10:38+00:00",
+ "dbVersion": 13,
+ "generated": "2026-12-11T17:32:18+00:00",
  "count": 62,
  "models": [
   {
