@@ -18,7 +18,7 @@ button,select,input{font:inherit;color:inherit}
 .btn{background:transparent;border:.5px solid var(--bd2);border-radius:8px;padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:14px}
 .btn.wb{background:#fff;color:#111;border-color:#c9c9c9}.btn.wb:hover{background:#f0f0f0}.atile{margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:16px}.atile>div:first-child{flex:1 1 auto;min-width:0;max-width:62%}.atile .acts{display:flex;gap:8px;flex:0 0 auto;justify-content:flex-end}@media(max-width:620px){.atile{flex-wrap:wrap}.atile>div:first-child{max-width:none}}
 .btn:hover{background:var(--rbg)}.btn.pri{background:var(--tx);color:var(--bg);border-color:var(--tx)}.btn.sm{padding:4px 8px;font-size:13px}.btn.on{background:var(--acbg);border-color:var(--ac);color:var(--ac)}
-.btn.link{border:0;padding:6px 4px;color:var(--ac)}
+.btn:disabled{opacity:.45;cursor:default}.btn.link{border:0;padding:6px 4px;color:var(--ac)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
 .card{background:var(--card);border:.5px solid var(--bd);border-radius:12px;padding:14px}
@@ -37,6 +37,17 @@ button,select,input{font:inherit;color:inherit}
 .dbt{width:100%;border-collapse:collapse;font-size:14px}.dbt th{text-align:left;font-weight:500;color:var(--tx2);padding:8px 6px;border-bottom:.5px solid var(--bd);white-space:nowrap}.dbt th button{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}.dbt th button:hover{color:var(--tx)}.dbt td{padding:7px 6px;border-bottom:.5px solid var(--bd);vertical-align:middle}.dbt tr:hover td{background:var(--rbg)}.dbt .num{text-align:right}.dbt .nm{cursor:pointer}.dbt .nm:hover b{text-decoration:underline}.dbwrap{overflow-x:auto}
 .lsc{border-bottom:.5px solid var(--bd)}.lsh{display:flex;align-items:center;gap:8px}.lsh .lsec{flex:1;min-width:0}.lgrp{font-size:18px;font-weight:500;margin:24px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--bd)}.lsec{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:12px 4px;cursor:pointer;text-align:left;font-size:16px}.lsec:hover{background:var(--rbg);border-radius:8px}.lsec b{font-weight:500}.lsec .muted{margin-left:auto}.lchev{transition:transform .15s;color:var(--tx2)}.lsec.open .lchev{transform:rotate(90deg)}.lbody{padding:0 4px 16px 36px}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--tx2)}.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.iemain{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}.iev{flex:1 1 520px;min-width:0;display:flex;justify-content:center;padding:12px;background:var(--rbg);border-radius:8px}
+.iew{position:relative;display:inline-block;line-height:0;user-select:none;touch-action:none;cursor:crosshair}.iew.ro{cursor:default}.iew img{display:block;max-width:100%;max-height:72vh;background:#fff;border-radius:4px;pointer-events:none}
+.ien{position:absolute;width:0;height:0;z-index:2;line-height:1.5}.ien i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--pc);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.55);cursor:move}
+.ien.un i{background:#fff;border:3px solid var(--pc);box-shadow:0 0 0 1px rgba(0,0,0,.35)}.ien span{position:absolute;top:-10px;left:13px;height:19px;line-height:17px;white-space:nowrap;font-size:12px;background:rgba(255,255,255,.94);color:#111;border:1px solid var(--pc);border-radius:4px;padding:0 6px;cursor:move}
+.ien.rt span{left:auto;right:13px}.iew.nol .ien span{display:none}.ien.sel{z-index:3}.ien.sel i{box-shadow:0 0 0 3px var(--ac),0 0 0 5px #fff}.ien.sel span{outline:2px solid var(--ac)}.iew.ro .ien i,.iew.ro .ien span{cursor:pointer}
+#iebox{position:absolute;border:1.5px dashed var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);z-index:4;pointer-events:none}
+.iecw{position:absolute;inset:0;overflow:hidden;border-radius:4px}#iecr{position:absolute;box-shadow:0 0 0 9999px rgba(0,0,0,.5);outline:2px dashed #fff;cursor:move}
+.ieside{flex:0 0 300px}.ieph{display:flex;flex-direction:column;font-size:14px}.ieph b{font-weight:500}.iepw{position:relative;margin-top:8px}
+.iepc{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--card);border:.5px solid var(--bd2);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.iepch{height:34px;line-height:34px;padding:0 10px;font-size:13px;font-weight:500;background:var(--rbg);border-radius:10px 10px 0 0;border-bottom:.5px solid var(--bd);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#iepim{position:absolute;left:0;top:36px;object-fit:fill;pointer-events:none}.ipd{position:absolute;width:14px;height:14px;border-radius:50%;border:2px solid var(--pc);background:var(--card)}.ipc{position:absolute;height:18px;line-height:18px;background:rgba(255,255,255,.92);color:#222;padding:0 6px;border-radius:4px;border:.5px solid rgba(0,0,0,.25);max-width:150px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iepr{position:absolute;right:-6px;bottom:-6px;width:16px;height:16px;border-radius:4px;background:var(--ac);border:2px solid #fff;cursor:ew-resize;touch-action:none}
 </style>
 </head>
 <body>
@@ -168,8 +179,7 @@ function libEditPage(id){const it=dbItem(id);if(!it)return dbPage();const st=dbS
  +'<h3 style="margin-top:14px">Add a jack</h3><div class="pe"><input class="field" id="lnpl" placeholder="Name, e.g. HDMI in 2" aria-label="New jack name"><select class="field" id="lnpt" aria-label="New jack type">'+T('xlr')+'</select><select class="field" id="lnpd" aria-label="New jack direction">'+D('in')+'</select><button class="btn sm pri" data-act="ljadd"><i class="ti ti-plus"></i>Add</button></div>'
  +'<label class="row" style="margin-top:12px;font-size:14px;cursor:pointer"><input type="checkbox" data-lf="portsVerified"'+(it.portsVerified?' checked':'')+'>Jacks checked against the manual or spec sheet</label></div>'
  +(ro?'</fieldset>'+((it.docs||[]).length?'<h3>Documents</h3><div class="card">'+docList(it,false)+'</div>':''):docSection(it))
- +'<h3>Image</h3><div class="card">'+(hasImg(it)?'<img src="'+esc(it.img)+'" alt="" style="width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-bottom:10px;background:#fff">':'<p class="muted" style="margin:0 0 10px">Optional. Every card of this model shows it, and you place the jacks on it in the graphical editor.</p>')
- +(ro?(hasImg(it)?'':'<p class="muted" style="margin:0">No image.</p>')+'</div>':'<div class="row"><button class="btn" data-act="lphoto"><i class="ti ti-upload"></i>'+(hasImg(it)?'Replace image':'Upload image')+'</button>'+(hasImg(it)?'<button class="btn" data-act="lphotorm">Remove image</button>'+(it.pp?'<button class="btn" data-act="lpprst">Reset jack positions</button>':''):'')+'</div></div>')
+ +ieSection(it,ro)
  +'<input type="file" id="lphf" accept="image/*" hidden>'
  +(ADMIN?'<div class="row" style="margin-top:20px"><button class="btn" data-act="ldup"><i class="ti ti-copy"></i>Duplicate as new model</button>'+(st==='Edited'||st==='New'?'<button class="btn" data-act="lreset"><i class="ti ti-arrow-back-up"></i>'+(st==='New'?'Discard this new model':'Discard draft changes')+'</button>':'')+(st==='Removed'?'<button class="btn" data-act="lrestore" data-id="'+esc(id)+'"><i class="ti ti-arrow-back-up"></i>Keep in database</button>':st!=='New'?'<button class="btn" data-act="ldel"><i class="ti ti-trash"></i>Remove from database</button>':'')+'</div>':'')}
 const curLib=()=>{const m=(location.hash||'').match(/^#\/db\/(.+)$/);return m?decodeURIComponent(m[1]):null};
@@ -198,7 +208,7 @@ function libAct(a,d,t){const id=curLib();
  else if(a==='lpprst'){editItem(id,it=>delete it.pp);render()}
  else if(a==='lrestore'){LX.del=LX.del.filter(x=>x!==d.id);saveLib();applyLib();render();toast('The model stays in the database')}
  else if(a==='ljadd'){const lb=$('#lnpl').value.trim();if(!lb)return toast('Enter a name for the jack.'),true;editItem(id,it=>it.ports.push({id:'p'+nid(),label:lb,dir:$('#lnpd').value,type:$('#lnpt').value}));render();toast('Jack added')}
- else if(a==='ljrm'){editItem(id,it=>it.ports.splice(+d.k,1));render()}
+ else if(a==='ljrm'){editItem(id,it=>{const p=it.ports.splice(+d.k,1)[0];if(p&&it.pp){delete it.pp[p.id];if(!Object.keys(it.pp).length)delete it.pp}});render()}
  else if(a==='ljmv'){const k=+d.k,j=k+(+d.d);editItem(id,it=>{if(j<0||j>=it.ports.length)return;const x=it.ports.splice(k,1)[0];it.ports.splice(j,0,x)});render()}
  else if(a==='cadd'){const v=$('#ncat').value.trim();if(!v)return toast('Enter a category name.'),true;if(CATS.some(c=>c[0].toLowerCase()===v.toLowerCase()))return toast('That category already exists.'),true;LX.cats=CATS.concat([[v,$('#ncati').value]]);saveLib();applyLib();render();toast('Category added')}
  else if(a==='cmv'){const k=+d.k,j=k+(+d.d),c=CATS.map(x=>x.slice());if(j<0||j>=c.length)return true;const x=c.splice(k,1)[0];c.splice(j,0,x);LX.cats=c;saveLib();applyLib();render()}
@@ -223,7 +233,7 @@ function libChange(t,d){const id=curLib();
  if((d.ci!==undefined||d.cn!==undefined)&&!ADMIN){toast('Turn on Admin mode to change categories.');render();return true}
  if(d.ci!==undefined){const c=CATS.map(x=>x.slice());c[+d.ci][1]=t.value;LX.cats=c;saveLib();applyLib();render();return true}
  if(d.cn!==undefined){renameCat(+d.cn,t.value);render();return true}
- if(t.id==='lphf'){const f=t.files[0];t.value='';if(!f)return true;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',.78),ar=c.height/c.width;editItem(id,it=>{it.img=url;it.imgAR=ar});render();toast('Image saved on the model and its cards.')};im.onerror=()=>toast('That file couldn’t be read as an image.');im.src=r.result};r.readAsDataURL(f);return true}
+ if(t.id==='lphf'){const f=t.files[0];t.value='';if(!f)return true;const r=new FileReader();r.onload=()=>imgLoad(r.result,im=>{const o=imgOut(im,0,0,im.naturalWidth,im.naturalHeight,false),had=hasImg(dbItem(id)||{});if(IE&&IE.id===id)iePush();editItem(id,it=>{it.img=o.url;it.imgAR=o.ar});render();toast(had?'Image replaced. Jack positions were kept; check them on the new image.':'Image saved. Drag each jack to where it is on the photo.')});r.readAsDataURL(f);return true}
  if(t.id==='dfile'){const f=t.files[0];t.value='';if(f)addDocFile(id,f,$('#dty').value,$('#dti').value.trim());return true}
  if(t.id==='limpf'){const f=t.files[0];t.value='';if(!f)return true;if(/\.zip$/i.test(f.name)){f.arrayBuffer().then(importLibZip);return true}const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.items))throw 0;const n=importLib(j);render();toast(n+' model'+(n===1?'':'s')+' imported')}catch(x){toast('That isn’t a library file.')}};r.readAsText(f);return true}
  return false}
@@ -340,8 +350,111 @@ async function importLibZip(buf){let z;try{z=unzipStore(buf)}catch(e){return toa
  for(const it of j.items||[])for(const d of it.docs||[])if(d.kind==='file'&&z[d.file]){await docPut(d.id,new Blob([z[d.file]],{type:d.mime||''}));nf++}
  const n=importLib(j);render();toast(n+' models and '+nf+' document file'+(nf===1?'':'s')+' imported')}
 const hasImg=i=>typeof i.img==='string'&&i.img.indexOf('data:image/')===0;
+/* ---------- image jack editor, inline in the model page's Image section (Alex 2026-12-11: one image per model, inline, no zoom, jacks not
+   placed yet sit on the image edges like KH Builder draws them: inputs left, outputs right, two-way along the bottom). Positions are it.pp
+   {jack id:{x,y}} as fractions 0..1 of the image (the format KH Builder reads); only jacks that were moved are stored. Drag a node to move it
+   (single nodes snap to an edge within 4%, Alt turns that off), Shift/Ctrl+click toggles, drag on empty image = box select (Shift adds),
+   dragging a selected node moves the group, arrow keys nudge (Shift = 10 px), Delete puts jacks back on the edge, Ctrl+Z / Ctrl+Y undo and
+   redo (IE.U/IE.R: pp, img, imgAR, cw). Rotate 90° and Crop re-encode the image (JPEG, up to IMAXPX) and carry the positions along. The
+   preview is the KH Builder graph card at the model's card width it.cw (200..900, default IGWI), resized by its corner handle or the field. */
+const IGH=36,IGWI=300,ISNAP=.04,IMAXPX=1600;
+let IE=null,IEL=localStorage.getItem('khdb_ielbl')!=='0',IDR=null;
+const r4=v=>Math.round(v*10000)/10000,c01=v=>Math.max(0,Math.min(1,v));
+function ieState(id){const it=dbItem(id);if(!IE||IE.id!==id)IE={id,sel:new Set(),U:[],R:[],crop:null};IE.pp=cl((it&&it.pp)||{});return IE}
+function ieDefaults(ps){const fr={},G={L:[],R:[],B:[]};ps.forEach(p=>G[p.dir==='in'?'L':p.dir==='out'?'R':'B'].push(p));
+ Object.keys(G).forEach(k=>G[k].forEach((p,j)=>{const t=(j+1)/(G[k].length+1);fr[p.id]=k==='L'?{x:0,y:t}:k==='R'?{x:1,y:t}:{x:t,y:1}}));return fr}
+const ieSnap=f=>({x:f.x<ISNAP?0:f.x>1-ISNAP?1:f.x,y:f.y<ISNAP?0:f.y>1-ISNAP?1:f.y});
+const iePos=(it,pid)=>IE.pp[pid]||ieDefaults(it.ports||[])[pid]||{x:0,y:0};
+const dirName=d=>(DIRL.find(x=>x[0]===d)||['',''])[1];
+function ieNode(p,f,un,sel){return'<div class="ien'+(f.x>=.5?' rt':'')+(un?' un':'')+(sel?' sel':'')+'" data-np="'+esc(p.id)+'" style="left:'+f.x*100+'%;top:'+f.y*100+'%;--pc:'+(TC[p.type]||'#888')+'" title="'+esc(p.label+' · '+(PTL[p.type]||p.type)+' · '+dirName(p.dir)+(un?' · on the edge, not placed yet':''))+'"><i></i><span>'+esc(p.label)+'</span></div>'}
+function ieSection(it,ro){
+ if(!hasImg(it))return'<h3>Image and jack positions</h3><div class="card"><p class="muted" style="margin:0 0 10px">'+(ro?'No image.':'Optional. Upload a photo of the model, then drag each jack to where it is on the photo. KH Builder shows it on every card of this model.')+'</p>'+(ro?'':'<button class="btn" data-act="lphoto"><i class="ti ti-upload"></i>Upload image</button>')+'</div>';
+ const S=ieState(it.id),ps=it.ports||[],df=ieDefaults(ps),np=ps.filter(p=>S.pp[p.id]).length,cr=S.crop;
+ const B=(a,ic,tx,ttl,on,dis)=>'<button class="btn sm'+(on?' on':'')+'" data-ia="'+a+'"'+(ttl?' title="'+esc(ttl)+'"':'')+(dis?' disabled':'')+'><i class="ti ti-'+ic+'"></i>'+(tx||'')+'</button>';
+ const bar=cr?'<div class="call info" style="margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1">Drag on the image to choose the area to keep. Jacks outside it go back to the edge.</span>'+B('cropok','check','Apply crop','',false,!(cr.w>.02&&cr.h>.02))+B('cropx','x','Cancel')+'</div>'
+  :'<div class="row" style="margin-bottom:10px">'+B('lbl','tag','Names','Show the jack names on the image',IEL)
+  +(ro?'':B('undo','arrow-back-up','Undo','Undo (Ctrl+Z)',false,!S.U.length)+B('redo','arrow-forward-up','Redo','Redo (Ctrl+Y)',false,!S.R.length)
+  +'<span style="width:8px"></span>'+B('rot','rotate-clockwise','Rotate','Rotate the image 90° clockwise; jack positions turn with it')+B('crop','crop','Crop','Cut the image down to the part you choose')
+  +'<span style="width:8px"></span>'+B('edges','layout-sidebar-left-collapse','Reset jack positions','Put every jack back on the image edges',false,!np)
+  +'<span style="width:8px"></span><button class="btn sm" data-act="lphoto"><i class="ti ti-upload"></i>Replace image</button><button class="btn sm" data-act="lphotorm"><i class="ti ti-trash"></i>Remove image</button>')+'</div>';
+ const nodes=cr?'':ps.map(p=>ieNode(p,S.pp[p.id]||df[p.id],!S.pp[p.id],S.sel.has(p.id))).join('');
+ return'<h3>Image and jack positions</h3><div class="card">'+bar
+ +'<div class="iemain"><div class="iev"><div id="iew" class="iew'+(IEL?'':' nol')+(cr?' crop':'')+(ro?' ro':'')+'"><img id="ieimg" src="'+esc(it.img)+'" alt="" draggable="false">'+nodes+'<div id="iebox" hidden></div>'+(cr?'<div class="iecw"><div id="iecr" hidden></div></div>':'')+'</div></div>'
+ +'<div class="ieside">'+iePrevShell(it,ro)+'</div></div>'
+ +'<p class="muted" style="margin:10px 0 0">'+(ps.length?np+' of '+ps.length+' jack'+(ps.length>1?'s':'')+' placed. ':'This model has no jacks yet. ')+(ro?'Turn on Admin mode to move them.':'Drag a jack to where it is on the photo; jacks not moved yet stay on the edges (hollow dots). Drag on the image to select several, Shift+click to add one, then drag them together. Arrow keys nudge, Delete puts selected jacks back on the edge.')+'</p></div>'}
+function iePrevShell(it,ro){return'<div class="ieph"><b>On the KH Builder graph</b><span class="muted" id="iepi"></span></div><div id="iepw" class="iepw"><div id="iepc" class="iepc"><div class="iepch">'+esc(it.name)+'</div><img id="iepim" src="'+esc(it.img)+'" alt="" draggable="false"><div id="iepn"></div>'+(ro?'':'<span class="iepr" title="Drag to change the card width"></span>')+'</div></div>'
+ +'<div class="row" style="margin-top:10px;font-size:14px"><label class="muted" for="iecw">Card width</label><input id="iecw" class="field" type="number" min="200" max="900" step="10" style="width:90px" data-icw="1"'+(ro?' disabled':'')+'>px'+(!ro&&it.cw?'<button class="btn sm" data-ia="cwdef">Default ('+IGWI+')</button>':'')+'</div>'}
+function ieRefreshPrev(){const it=dbItem(IE&&IE.id),c=$('#iepc');if(!it||!c||!hasImg(it))return;const cw=IE.cwl||Math.max(200,Math.min(900,it.cw||IGWI)),ih=Math.max(90,Math.min(1400,Math.round(cw*(it.imgAR||.66)))),h=IGH+ih+8,s=Math.min(1,300/cw),ps=it.ports||[],df=ieDefaults(ps);
+ const w=$('#iepw');w.style.width=cw*s+'px';w.style.height=h*s+'px';c.style.width=cw+'px';c.style.height=h+'px';c.style.transform='scale('+s+')';const im=$('#iepim');im.style.width=cw+'px';im.style.height=ih+'px';
+ $('#iepn').innerHTML=ps.map(p=>{const f=IE.pp[p.id]||df[p.id],x=f.x*cw,y=IGH+f.y*ih;return'<span class="ipd" style="left:'+(x-7)+'px;top:'+(y-7)+'px;--pc:'+(TC[p.type]||'#888')+'"></span>'+(IEL?'<span class="ipc" style="top:'+(y-9)+'px;'+(f.x<.5?'left:'+(x+12):'right:'+(cw-x+12))+'px">'+esc(p.label)+'</span>':'')}).join('');
+ $('#iepi').textContent=cw+' px wide'+(s<1?', shown at '+Math.round(s*100)+'%':'');const f=$('#iecw');if(f&&document.activeElement!==f)f.value=cw}
+function ieMount(){if(!IE||!$('#iew'))return;ieRefreshPrev();if(IE.crop)ieCropDraw()}
+function ieSnapShot(){const it=dbItem(IE.id)||{};return{pp:cl(IE.pp),img:it.img,imgAR:it.imgAR,cw:it.cw}}
+function iePush(){IE.U.push(ieSnapShot());if(IE.U.length>100)IE.U.shift();IE.R=[]}
+function ieCommit(){const it=dbItem(IE.id);if(!it)return;const ids=new Set((it.ports||[]).map(p=>p.id)),pp={};Object.keys(IE.pp).forEach(k=>{if(ids.has(k))pp[k]=IE.pp[k]});editItem(IE.id,x=>{if(Object.keys(pp).length)x.pp=pp;else delete x.pp})}
+function ieRestore(s){editItem(IE.id,x=>{['img','imgAR','cw'].forEach(k=>{if(s[k]===undefined)delete x[k];else x[k]=s[k]});if(Object.keys(s.pp).length)x.pp=cl(s.pp);else delete x.pp});IE.sel.clear();render()}
+function ieUndo(){if(!ADMIN||!IE.U.length)return;IE.R.push(ieSnapShot());ieRestore(IE.U.pop())}
+function ieRedo(){if(!ADMIN||!IE.R.length)return;IE.U.push(ieSnapShot());ieRestore(IE.R.pop())}
+function ieNodeEl(pid){return document.querySelector('.ien[data-np="'+CSS.escape(pid)+'"]')}
+function ieNodePos(pid,f){const n=ieNodeEl(pid);if(!n)return;n.style.left=f.x*100+'%';n.style.top=f.y*100+'%';n.classList.toggle('rt',f.x>=.5);n.classList.remove('un')}
+function ieSelCls(){document.querySelectorAll('.ien').forEach(n=>n.classList.toggle('sel',IE.sel.has(n.dataset.np)))}
+function ieFrac(e){const r=$('#iew').getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}}
+function ieCropDraw(){const r=$('#iecr'),c=IE.crop;if(!r||!c)return;r.hidden=!(c.w>0&&c.h>0);r.style.left=c.x*100+'%';r.style.top=c.y*100+'%';r.style.width=c.w*100+'%';r.style.height=c.h*100+'%';const b=document.querySelector('[data-ia="cropok"]');if(b)b.disabled=!(c.w>.02&&c.h>.02)}
+/* draw part of an image (optionally turned 90° clockwise) into a white-backed JPEG no larger than IMAXPX on its long side */
+function imgOut(src,sx,sy,sw,sh,rot){const sc=Math.min(1,IMAXPX/Math.max(sw,sh)),w=Math.max(1,Math.round(sw*sc)),h=Math.max(1,Math.round(sh*sc)),c=document.createElement('canvas');c.width=rot?h:w;c.height=rot?w:h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);if(rot){x.translate(h,0);x.rotate(Math.PI/2)}x.drawImage(src,sx,sy,sw,sh,0,0,w,h);return{url:c.toDataURL('image/jpeg',.85),ar:c.height/c.width}}
+function imgLoad(url,cb){const im=new Image();im.onload=()=>cb(im);im.onerror=()=>toast('That file couldn’t be read as an image.');im.src=url}
+function ieRotate(){const it=dbItem(IE.id);imgLoad(it.img,im=>{const o=imgOut(im,0,0,im.naturalWidth,im.naturalHeight,true);iePush();const pp={};Object.keys(IE.pp).forEach(k=>{const f=IE.pp[k];pp[k]={x:r4(1-f.y),y:r4(f.x)}});IE.pp=pp;editItem(IE.id,x=>{x.img=o.url;x.imgAR=o.ar});ieCommit();render()})}
+function ieCropApply(){const it=dbItem(IE.id),c=IE.crop;if(!c||c.w<.02||c.h<.02)return;imgLoad(it.img,im=>{const W=im.naturalWidth,H=im.naturalHeight,o=imgOut(im,c.x*W,c.y*H,c.w*W,c.h*H,false);iePush();const pp={};let out=0;
+ Object.keys(IE.pp).forEach(k=>{const f=IE.pp[k],x=(f.x-c.x)/c.w,y=(f.y-c.y)/c.h;if(x<-.001||x>1.001||y<-.001||y>1.001)out++;else pp[k]={x:r4(c01(x)),y:r4(c01(y))}});
+ IE.pp=pp;IE.crop=null;editItem(IE.id,x=>{x.img=o.url;x.imgAR=o.ar});ieCommit();render();toast('Image cropped.'+(out?' '+out+' jack'+(out>1?'s were':' was')+' outside the area and went back to the edge.':''))})}
+function ieAct(a,d){if(!IE)return;const it=dbItem(IE.id);if(!it)return;
+ if(a==='lbl'){IEL=!IEL;try{localStorage.setItem('khdb_ielbl',IEL?'1':'0')}catch(e){}render();return}
+ if(!ADMIN)return toast('Turn on Admin mode to change the equipment database.');
+ if(a==='undo')ieUndo();else if(a==='redo')ieRedo();else if(a==='rot')ieRotate();
+ else if(a==='crop'){IE.crop={x:0,y:0,w:0,h:0};IE.sel.clear();render()}else if(a==='cropx'){IE.crop=null;render()}else if(a==='cropok')ieCropApply();
+ else if(a==='edges'){iePush();IE.pp={};IE.sel.clear();ieCommit();render();toast('Every jack is back on the image edges.')}
+ else if(a==='cwdef'){iePush();editItem(IE.id,x=>delete x.cw);render()}}
+function ieSetCw(v){v=Math.round(+v);if(!(v>0))return;v=Math.max(200,Math.min(900,v));iePush();editItem(IE.id,x=>{if(v===IGWI)delete x.cw;else x.cw=v});render()}
+function ieDown(e){const t=e.target;if(!IE||e.button!==0)return;
+ if(t.closest('.iepr')){if(!ADMIN)return;e.preventDefault();const it=dbItem(IE.id),w=Math.max(200,Math.min(900,it.cw||IGWI));IDR={k:'cw',x0:e.clientX,w0:w,s:Math.min(1,300/w),moved:false};return}
+ const W=t.closest('#iew');if(!W)return;e.preventDefault();
+ if(IE.crop){if(!ADMIN)return;const f=ieFrac(e),c=IE.crop;if(c.w>0&&f.x>c.x&&f.x<c.x+c.w&&f.y>c.y&&f.y<c.y+c.h)IDR={k:'cmove',f0:f,c0:{...c}};else{IE.crop={x:c01(f.x),y:c01(f.y),w:0,h:0};IDR={k:'crop',f0:{x:c01(f.x),y:c01(f.y)}};ieCropDraw()}return}
+ const n=t.closest('.ien'),mod=e.shiftKey||e.ctrlKey||e.metaKey;
+ if(n){const pid=n.dataset.np;if(mod){IE.sel.has(pid)?IE.sel.delete(pid):IE.sel.add(pid);ieSelCls();return}if(!IE.sel.has(pid)){IE.sel=new Set([pid]);ieSelCls()}if(!ADMIN)return;
+  const it=dbItem(IE.id),st={};IE.sel.forEach(k=>{if((it.ports||[]).some(p=>p.id===k))st[k]={...iePos(it,k)}});IDR={k:'move',x0:e.clientX,y0:e.clientY,st,pid,moved:false,r:W.getBoundingClientRect()};return}
+ IDR={k:'box',x0:e.clientX,y0:e.clientY,add:mod,base:new Set(IE.sel),moved:false}}
+function ieMove(e){const D=IDR;if(!D)return;
+ if(D.k==='move'){if(!D.moved&&Math.abs(e.clientX-D.x0)+Math.abs(e.clientY-D.y0)<4)return;if(!D.moved){D.moved=true;iePush()}
+  let dx=(e.clientX-D.x0)/D.r.width,dy=(e.clientY-D.y0)/D.r.height;const vs=Object.values(D.st),one=vs.length===1&&!e.altKey;
+  dx=Math.max(-Math.min(...vs.map(f=>f.x)),Math.min(1-Math.max(...vs.map(f=>f.x)),dx));dy=Math.max(-Math.min(...vs.map(f=>f.y)),Math.min(1-Math.max(...vs.map(f=>f.y)),dy));
+  Object.keys(D.st).forEach(k=>{let f={x:D.st[k].x+dx,y:D.st[k].y+dy};if(one)f=ieSnap(f);IE.pp[k]={x:r4(f.x),y:r4(f.y)};ieNodePos(k,IE.pp[k])});ieRefreshPrev();return}
+ if(D.k==='box'){if(!D.moved&&Math.abs(e.clientX-D.x0)+Math.abs(e.clientY-D.y0)<4)return;D.moved=true;const w=$('#iew'),r=w.getBoundingClientRect(),b=$('#iebox'),x1=Math.min(D.x0,e.clientX),x2=Math.max(D.x0,e.clientX),y1=Math.min(D.y0,e.clientY),y2=Math.max(D.y0,e.clientY);
+  b.hidden=false;b.style.left=(x1-r.left)+'px';b.style.top=(y1-r.top)+'px';b.style.width=(x2-x1)+'px';b.style.height=(y2-y1)+'px';
+  const s=new Set(D.add?D.base:[]);document.querySelectorAll('.ien').forEach(n=>{const q=n.getBoundingClientRect();if(q.left>=x1&&q.left<=x2&&q.top>=y1&&q.top<=y2)s.add(n.dataset.np)});IE.sel=s;ieSelCls();return}
+ if(D.k==='crop'){const f=ieFrac(e),a=D.f0,b={x:c01(f.x),y:c01(f.y)};IE.crop={x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(b.x-a.x),h:Math.abs(b.y-a.y)};ieCropDraw();return}
+ if(D.k==='cmove'){const f=ieFrac(e),c=D.c0;IE.crop={...c,x:Math.max(0,Math.min(1-c.w,c.x+f.x-D.f0.x)),y:Math.max(0,Math.min(1-c.h,c.y+f.y-D.f0.y))};ieCropDraw();return}
+ if(D.k==='cw'){D.moved=true;IE.cwl=Math.round(Math.max(200,Math.min(900,D.w0+(e.clientX-D.x0)/D.s)));ieRefreshPrev()}}
+function ieUp(){const D=IDR;if(!D)return;IDR=null;
+ if(D.k==='move'){if(D.moved){ieCommit();render()}else if(D.st&&!D.moved){IE.sel=new Set([D.pid]);ieSelCls()}return}
+ if(D.k==='box'){$('#iebox').hidden=true;if(!D.moved&&!D.add){IE.sel.clear();ieSelCls()}return}
+ if(D.k==='crop'||D.k==='cmove'){ieCropDraw();return}
+ if(D.k==='cw'){const v=IE.cwl;delete IE.cwl;if(D.moved&&v)ieSetCw(v)}}
+function ieKey(e){if(!IE||!curLib()||!$('#iew')||IE.crop)return;const tg=e.target;if(tg.closest&&tg.closest('input,textarea,select,[contenteditable]'))return;const mod=e.ctrlKey||e.metaKey,it=dbItem(IE.id);if(!it)return;
+ if(mod&&(e.key==='z'||e.key==='Z')){e.preventDefault();e.shiftKey?ieRedo():ieUndo();return}
+ if(mod&&(e.key==='y'||e.key==='Y')){e.preventDefault();ieRedo();return}
+ if(mod&&(e.key==='a'||e.key==='A')){e.preventDefault();IE.sel=new Set((it.ports||[]).map(p=>p.id));ieSelCls();return}
+ if(e.key==='Escape'){IE.sel.clear();ieSelCls();return}
+ if(!IE.sel.size||!ADMIN)return;
+ if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();iePush();IE.sel.forEach(k=>delete IE.pp[k]);ieCommit();render();return}
+ const dv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!dv)return;e.preventDefault();
+ const im=$('#ieimg'),st=(e.shiftKey?10:1),nw=im.naturalWidth||1000,nh=im.naturalHeight||1000,now=Date.now();if(!IE.nt||now-IE.nt>800)iePush();IE.nt=now;
+ IE.sel.forEach(k=>{const f=iePos(it,k);IE.pp[k]={x:r4(c01(f.x+dv[0]*st/nw)),y:r4(c01(f.y+dv[1]*st/nh))};ieNodePos(k,IE.pp[k])});ieCommit();ieRefreshPrev()}
+document.addEventListener('pointerdown',ieDown);document.addEventListener('pointermove',ieMove);document.addEventListener('pointerup',ieUp);document.addEventListener('pointercancel',ieUp);
+document.addEventListener('keydown',ieKey);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ia]');if(b)ieAct(b.dataset.ia,b.dataset)});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.icw&&IE){if(!ADMIN)return;ieSetCw(t.value)}});
 /* ---------- app shell: #/ = database table, #/db/<id> = one model ---------- */
-function render(){const h=location.hash||'#/';$('#app').innerHTML=h.startsWith('#/db/')?libEditPage(decodeURIComponent(h.slice(5))):dbPage()}
+function render(){const h=location.hash||'#/';$('#app').innerHTML=h.startsWith('#/db/')?libEditPage(decodeURIComponent(h.slice(5))):dbPage();ieMount()}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,d=t.dataset;if(libAct(a,d,t))return;if(a==='go'){location.hash=d.to;window.scrollTo(0,0)}});
 document.addEventListener('change',e=>{const t=e.target;libChange(t,t.dataset)});
 document.addEventListener('input',e=>{const t=e.target;libInput(t,t.dataset)});
