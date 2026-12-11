@@ -1,7 +1,7 @@
 {
  "app": "kh-equipment-db",
  "schema": 1,
- "version": 11,
+ "version": 12,
  "updated": "2026-12-11",
  "source": "LDC_LV_AV_Items.xlsx",
  "categories": [
@@ -269,6 +269,15 @@
   }
  ],
  "changelog": [
+  {
+   "version": 12,
+   "date": "2026-12-11",
+   "by": "AAC",
+   "changes": [
+    "Added: Wall outlet (quad, 120V) (copy).",
+    "Changed: Wall outlet (duplex, 120V)."
+   ]
+  },
   {
    "version": 11,
    "date": "2026-12-11",

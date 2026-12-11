@@ -1,0 +1,44 @@
+{
+ "id": "u_wall_outlet_duplex_120v_",
+ "category": "Power",
+ "brand": "",
+ "model": "",
+ "name": "Wall outlet (quad, 120V) (copy)",
+ "role": "power",
+ "ports": [
+  {
+   "id": "out1",
+   "label": "Outlet 1",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "out2",
+   "label": "Outlet 2",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "pimxj8mbwu1",
+   "label": "Outlet 3",
+   "dir": "out",
+   "type": "ac"
+  },
+  {
+   "id": "pimxj8minc2",
+   "label": "Outlet 4",
+   "dir": "out",
+   "type": "ac"
+  }
+ ],
+ "qty": "1",
+ "link": "",
+ "portsVerified": true,
+ "notes": "This can be used as a power node. Add in the circuit number for extra points. ",
+ "photo": null,
+ "instructions": [],
+ "added": "2026-12-11",
+ "updated": "2026-12-11",
+ "img": "u_wall_outlet_duplex_120v_.jpg",
+ "imgAR": 0.9852724594992637
+}

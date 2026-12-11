@@ -1,8 +1,8 @@
 {
  "app": "kh-equipment-index",
- "dbVersion": 11,
- "generated": "2026-12-11T16:59:06+00:00",
- "count": 61,
+ "dbVersion": 12,
+ "generated": "2026-12-11T17:10:38+00:00",
+ "count": 62,
  "models": [
   {
    "id": "u_new_model_4",
@@ -791,11 +791,24 @@
    "brand": "",
    "model": "",
    "file": "power/wall_outlet.json",
-   "img": null,
+   "img": "power/wall_outlet.jpg",
    "jacks": 2,
    "docs": 0,
    "added": "2026-12-09",
-   "updated": "2026-12-09"
+   "updated": "2026-12-11"
+  },
+  {
+   "id": "u_wall_outlet_duplex_120v_",
+   "name": "Wall outlet (quad, 120V) (copy)",
+   "category": "Power",
+   "brand": "",
+   "model": "",
+   "file": "power/u_wall_outlet_duplex_120v_.json",
+   "img": "power/u_wall_outlet_duplex_120v_.jpg",
+   "jacks": 4,
+   "docs": 0,
+   "added": "2026-12-11",
+   "updated": "2026-12-11"
   }
  ]
 }

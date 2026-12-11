@@ -22,9 +22,11 @@
  "qty": "1",
  "link": "",
  "portsVerified": true,
- "notes": "",
+ "notes": "This can be used as a power node. Add in the circuit number for extra points. ",
  "photo": null,
  "instructions": [],
  "added": "2026-12-09",
- "updated": "2026-12-09"
+ "updated": "2026-12-11",
+ "img": "wall_outlet.jpg",
+ "imgAR": 1.6896551724137931
 }
