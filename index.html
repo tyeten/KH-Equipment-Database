@@ -117,8 +117,14 @@ function importLib(j){(j.items||[]).forEach(it=>{if(!it||!it.id||!it.name)return
  if(Array.isArray(j.categories)&&j.categories.length)LX.cats=j.categories.map(c=>[c.name,c.icon||'box']);saveLib();applyLib();return(j.items||[]).length}
 let LQ='',LCAT='',LEJ=null;
 function catIcon(n){const c=CATS.find(x=>x[0]===n);return c?c[1]:'box'}
-/* Equipment database (#/libdb): every model in the library as one table; search (DBQ), category filter (DBC), sort (DBS {k,d}); a row opens the model or adds it to the hall */
-let DBQ='',DBC='',DBS={k:'cat',d:1},DBN=null,DBNE=false,DBBY=localStorage.getItem('khdb_by')||'';
+/* category sections like KH Builder's configurator: DOPEN {'<category>':bool} in localStorage khdb_open, closed by default; a search opens every section with a match; DCED = category whose edit row is open (Admin mode) */
+let DOPEN=(()=>{try{return JSON.parse(localStorage.getItem('khdb_open')||'null')||{}}catch(e){return{}}})();
+function setOpen(k,v){DOPEN[k]=v;try{localStorage.setItem('khdb_open',JSON.stringify(DOPEN))}catch(e){}}
+function secHead(k,open,icon,title,sub){return'<button class="lsec'+(open?' open':'')+'" data-act="lsec" data-k="'+esc(k)+'" aria-expanded="'+open+'"><i class="ti ti-chevron-right lchev"></i><i class="ti ti-'+esc(icon)+'" style="color:var(--ac);font-size:20px"></i><b>'+esc(title)+'</b><span class="muted">'+sub+'</span></button>'}
+/* Add equipment at the top of an open category (Admin mode): name + optional model to copy from */
+function dbAddRow(c,list){return'<div class="dadd"><h3 style="margin-top:4px">Add equipment</h3><div class="row"><input class="field dn" style="flex:1;min-width:180px;width:auto" placeholder="New model name, e.g. Shure SM58 microphone" aria-label="New model name"><select class="field dcp" style="width:auto;max-width:320px" aria-label="Start from"><option value="">Start blank</option>'+(list.length?'<optgroup label="Copy from a model in '+esc(c)+'">'+list.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.name)+'</option>').join('')+'</optgroup>':'')+'</select><button class="btn pri" data-act="dnew" data-c="'+esc(c)+'"><i class="ti ti-plus"></i>New model</button></div></div>'}
+/* Equipment database (#/): models grouped in category sections (see DOPEN above); search (DBQ), sort within each category (DBS {k,d}); DBC is the category a renamed filter follows (no filter control any more) */
+let DBQ='',DBC='',DBS={k:'name',d:1},DCED=null,DBN=null,DBNE=false,DBBY=localStorage.getItem('khdb_by')||'';
 /* database drafts on this device (Admin mode): what Publish makes the next version */
 function dbPending(){const ed=[],nw=[],dl=[];Object.keys(LX.items).forEach(id=>{if(LX.del.includes(id))return;(isBase(id)?ed:nw).push(LX.items[id].name)});LX.del.filter(isBase).forEach(id=>dl.push(dbBase(id).name));
  const cats=LX.cats&&JSON.stringify(LX.cats)!==JSON.stringify(BASECATS);return{ed,nw,dl,cats,n:ed.length+nw.length+dl.length+(cats?1:0)}}
@@ -130,34 +136,45 @@ function dbAdminCard(){const P=dbPending(),nv=BASE.version+1;if(DBN===null||!DBN
   +'<div class="row" style="margin-top:8px"><input class="field" style="flex:1;min-width:160px;width:auto" data-dbby value="'+esc(DBBY)+'" placeholder="Changed by (optional)" aria-label="Changed by"></div>'
   +'<div class="row" style="margin-top:8px"><button class="btn pri" data-act="dbpub"'+(CANPUB()?'':' disabled')+'><i class="ti ti-cloud-upload"></i>Publish version '+nv+'</button><button class="btn" data-act="dbdiscard"><i class="ti ti-arrow-back-up"></i>Discard changes</button></div>'
   +(CANPUB()?'':'<p class="muted" data-pubwhy style="margin:6px 0 0;font-size:13px"><i class="ti ti-lock"></i> '+(LIVE?pubWhy():'Publishing works only on the live editor (link below).')+'</p>')
- :'<p class="muted" style="margin:4px 0 8px">No unpublished changes. Add a model with New model, or open a model to edit it.</p>')
+ :'<p class="muted" style="margin:4px 0 8px">No unpublished changes. Add a model with Add equipment in its category, or open a model to edit it.</p>')
  +ghCard()
  +'<div class="row" style="margin-top:8px">'+syncBtn()+'<button class="btn" data-act="limp"><i class="ti ti-upload"></i>Import database</button><button class="btn" data-act="dbforce" title="Replace the database saved in this browser, and KH Builder’s copy, with the latest version on GitHub"><i class="ti ti-cloud-download"></i>Force update from GitHub</button></div>'
  +'<input type="file" id="limpf" accept=".json,.zip,application/json,application/zip" hidden></div>'}
-function dbPage(){const q=DBQ.toLowerCase(),ci=n=>{const k=CATS.findIndex(c=>c[0]===n);return k<0?99:k};
- const val={cat:i=>ci(i.category),name:i=>i.name.toLowerCase(),brand:i=>(i.brand||'').toLowerCase(),model:i=>(i.model||'').toLowerCase(),jacks:i=>i.ports.length,docs:i=>(i.docs||[]).length};
- const all=dbList(),rows=all.filter(i=>(!DBC||i.category===DBC)&&(!q||[i.name,i.brand,i.model,i.category,i.notes].join(' ').toLowerCase().includes(q)))
-  .sort((a,b)=>{const f=val[DBS.k]||val.cat,x=f(a),y=f(b);return(x<y?-1:x>y?1:0)*DBS.d||ci(a.category)-ci(b.category)||a.name.localeCompare(b.name)});
+function dbPage(){const q=DBQ.toLowerCase(),match=i=>!q||[i.name,i.brand,i.model,i.category,i.notes].join(' ').toLowerCase().includes(q);
+ const val={name:i=>i.name.toLowerCase(),brand:i=>(i.brand||'').toLowerCase(),model:i=>(i.model||'').toLowerCase(),jacks:i=>i.ports.length,docs:i=>(i.docs||[]).length};
+ const all=dbList(),hits=all.filter(match),srt=l=>l.slice().sort((a,b)=>{const f=val[DBS.k]||val.name,x=f(a),y=f(b);return(x<y?-1:x>y?1:0)*DBS.d||a.name.localeCompare(b.name)});
  const th=(k,t,cl)=>'<th'+(cl?' class="'+cl+'"':'')+'><button data-act="dbsort" data-k="'+k+'" aria-label="Sort by '+t+'">'+t+(DBS.k===k?' <i class="ti ti-arrow-'+(DBS.d>0?'up':'down')+'"></i>':'')+'</button></th>';
  const tot=all.length,cl0=(LIB.changelog||[]);
- return'<div class="bar"><div class="muted" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase">KH Equipment Database</div><div class="row">'+adminBtn()+(ADMIN?'<button class="btn pri" data-act="lnew"><i class="ti ti-plus"></i>New model</button>':'')+'</div></div>'
- +'<h1>Equipment database</h1><p class="muted" style="margin:0 0 6px">The master list of equipment models for KH Builder: '+tot+' model'+(tot===1?'':'s')+' in '+CATS.length+' categor'+(CATS.length===1?'y':'ies')+'. KH Builder reads the published version and copies each model a hall uses into that hall; halls never change the database. Click a model to see it.</p>'
- +'<p class="muted" style="margin:0 0 14px;font-size:13px">Database version '+LIB.version+(LIB.updated?', published '+esc(LIB.updated):'')+'. '+(ADMIN?'Admin mode is on: open a model to edit it, then publish below.':'Read-only. Turn on Admin mode to edit the database.')+'</p>'
- +(ADMIN?dbAdminCard():'')
- +(cl0.length?'<details class="card" style="margin-bottom:12px"><summary style="cursor:pointer"><b style="font-weight:500">Change log</b> <span class="muted">'+cl0.length+' version'+(cl0.length===1?'':'s')+'</span></summary>'+cl0.map(v=>'<div style="margin-top:10px"><b style="font-weight:500">Version '+v.version+'</b> <span class="muted">'+esc(v.date||'')+(v.by?' · '+esc(v.by):'')+'</span><ul style="margin:4px 0 0;padding-left:20px">'+(v.changes||[]).map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>').join('')+'</details>':'')
- +'<div class="row" style="margin-bottom:10px"><input class="field" style="flex:1;min-width:180px;width:auto" data-dbq placeholder="Search name, brand, part #, notes" value="'+esc(DBQ)+'" aria-label="Search the database"><select class="field" style="width:auto" data-dbc aria-label="Category filter"><option value="">All categories</option>'+CATS.map(c=>'<option'+(c[0]===DBC?' selected':'')+'>'+esc(c[0])+'</option>').join('')+'</select><span class="muted" style="font-size:13px">Showing '+rows.length+' of '+tot+'</span></div>'
- +'<div class="card dbwrap" style="padding:4px 10px">'+(rows.length?'<table class="dbt"><thead><tr>'+th('name','Model')+th('cat','Category')+th('brand','Brand')+th('model','Part #')+th('jacks','Jacks','num')+th('docs','Manuals','num')+'</tr></thead><tbody>'
+ const cats=CATS.concat([...new Set(all.map(i=>i.category))].filter(n=>!CATS.some(c=>c[0]===n)).map(n=>[n,'box',1]));
+ const table=rows=>rows.length?'<div class="card dbwrap" style="padding:4px 10px;margin-bottom:12px"><table class="dbt"><thead><tr>'+th('name','Model')+th('brand','Brand')+th('model','Part #')+th('jacks','Jacks','num')+th('docs','Manuals','num')+'</tr></thead><tbody>'
   +rows.map(i=>{const st=dbState(i.id),nd=(i.docs||[]).length,to='#/db/'+encodeURIComponent(i.id);
    return'<tr data-id="'+esc(i.id)+'"><td class="nm" data-act="go" data-to="'+to+'"><div style="display:flex;gap:8px;align-items:center">'+(hasImg(i)?'<img src="'+esc(i.img)+'" alt="" style="width:36px;height:26px;object-fit:contain;background:#fff;border-radius:4px;flex:none">':'<i class="ti ti-'+esc(catIcon(i.category))+'" style="width:36px;text-align:center;color:var(--tx2);flex:none"></i>')+'<b style="font-weight:500">'+esc(i.name)+'</b>'+stChip(st)+(i.ports.length&&!i.portsVerified?'<span class="chip w" title="Jacks not verified against the manual">Unverified</span>':'')+'</div></td>'
-   +'<td>'+esc(i.category)+'</td><td>'+esc(i.brand||'')+'</td><td>'+esc(i.model||'')+'</td><td class="num">'+i.ports.length+'</td><td class="num">'+(nd||'<span class="muted">0</span>')+'</td></tr>'}).join('')+'</tbody></table>'
-  :'<p class="muted" style="margin:10px 4px">No models match.</p>')+'</div>'
- +(ADMIN?catEditor():'')}
+   +'<td>'+esc(i.brand||'')+'</td><td>'+esc(i.model||'')+'</td><td class="num">'+i.ports.length+'</td><td class="num">'+(nd||'<span class="muted">0</span>')+'</td></tr>'}).join('')+'</tbody></table></div>'
+  :'<p class="muted" style="margin:6px 4px 12px">'+(q?'No models in this category match.':'No models in this category yet.')+'</p>';
+ return'<div class="bar"><div class="muted" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase">KH Equipment Database</div><div class="row">'+adminBtn()+'</div></div>'
+ +'<h1>Equipment database</h1><p class="muted" style="margin:0 0 6px">The master list of equipment models for KH Builder: '+tot+' model'+(tot===1?'':'s')+' in '+CATS.length+' categor'+(CATS.length===1?'y':'ies')+'. KH Builder reads the published version and copies each model a hall uses into that hall; halls never change the database. Open a category, then click a model to see it.</p>'
+ +'<p class="muted" style="margin:0 0 14px;font-size:13px">Database version '+LIB.version+(LIB.updated?', published '+esc(LIB.updated):'')+'. '+(ADMIN?'Admin mode is on: add a model with Add equipment in its category, or open a model to edit it, then publish below.':'Read-only. Turn on Admin mode to edit the database.')+'</p>'
+ +(ADMIN?dbAdminCard():'')
+ +(cl0.length?'<details class="card" style="margin-bottom:12px"><summary style="cursor:pointer"><b style="font-weight:500">Change log</b> <span class="muted">'+cl0.length+' version'+(cl0.length===1?'':'s')+'</span></summary>'+cl0.map(v=>'<div style="margin-top:10px"><b style="font-weight:500">Version '+v.version+'</b> <span class="muted">'+esc(v.date||'')+(v.by?' · '+esc(v.by):'')+'</span><ul style="margin:4px 0 0;padding-left:20px">'+(v.changes||[]).map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>').join('')+'</details>':'')
+ +'<div class="row" style="margin-bottom:10px"><input class="field" style="flex:1;min-width:180px;width:auto" data-dbq placeholder="Search name, brand, part #, notes" value="'+esc(DBQ)+'" aria-label="Search the database"><button class="btn" data-act="dball" data-v="1">Expand all</button><button class="btn" data-act="dball" data-v="0">Collapse all</button>'+(q?'<span class="muted" style="font-size:13px">'+hits.length+' of '+tot+' match</span>':'')+'</div>'
+ +'<h2 class="lgrp">Categories</h2>'
+ +cats.map(c=>{const ck=CATS.indexOf(c),inCat=all.filter(i=>i.category===c[0]),rows=srt(inCat.filter(match));if(q&&!rows.length)return'';
+  const open=q?true:!!DOPEN[c[0]],n=inCat.length;
+  return'<div class="lsc" data-sec="'+esc(c[0])+'"><div class="lsh">'+secHead(c[0],open,c[1],c[0]+(c[2]?' (not a category)':''),n+' model'+(n===1?'':'s'))+(ADMIN&&ck>=0?'<button class="btn sm'+(DCED===c[0]?' on':'')+'" data-act="ced" data-c="'+esc(c[0])+'" aria-label="Edit category '+esc(c[0])+'" title="Edit category"><i class="ti ti-pencil"></i>Edit</button>':'')+'</div>'
+  +(ADMIN&&ck>=0&&DCED===c[0]?catEditRow(c,ck):'')
+  +(open?'<div class="lbody">'+(ADMIN&&ck>=0?dbAddRow(c[0],srt(inCat).filter(i=>dbState(i.id)!=='Removed')):'')+table(rows)+'</div>':'')+'</div>'}).join('')
+ +(q&&!hits.length?'<p class="muted" style="margin:10px 4px">No models match.</p>':'')
+ +catAdd()}
 function adminBtn(){return'<button class="btn'+(ADMIN?' on':'')+'" data-act="admin" title="Admin mode lets you edit the equipment database itself"><i class="ti ti-shield-'+(ADMIN?'check':'lock')+'"></i>Admin mode: '+(ADMIN?'on':'off')+'</button>'}
 const catIcons=sel=>CICONS.concat(CICONS.includes(sel)?[]:[sel]).map(n=>'<option value="'+esc(n)+'"'+(n===sel?' selected':'')+'>'+esc(n.replace(/-/g,' '))+'</option>').join('');
-function catEditor(){const ic=sel=>CICONS.concat(CICONS.includes(sel)?[]:[sel]).map(n=>'<option value="'+esc(n)+'"'+(n===sel?' selected':'')+'>'+esc(n.replace(/-/g,' '))+'</option>').join('');
- return'<h3>Categories</h3><div class="card"><p class="muted" style="margin:0 0 10px">Categories in this order (KH Builder shows them the same way). A category must be empty before you delete it.</p>'
- +CATS.map((c,k)=>{const n=LIB.items.filter(i=>i.category===c[0]).length;return'<div class="pe" style="align-items:center"><i class="ti ti-'+esc(c[1])+'" style="font-size:20px;color:var(--ac);flex:0 0 24px"></i><input class="field" data-cn="'+k+'" value="'+esc(c[0])+'" aria-label="Category name"><select class="field" data-ci="'+k+'" aria-label="Icon">'+ic(c[1])+'</select><span class="muted" style="font-size:13px;flex:0 0 auto">'+n+' model'+(n===1?'':'s')+'</span><button class="btn sm" data-act="cmv" data-k="'+k+'" data-d="-1" aria-label="Move up"'+(k?'':' disabled')+'><i class="ti ti-arrow-up"></i></button><button class="btn sm" data-act="cmv" data-k="'+k+'" data-d="1" aria-label="Move down"'+(k<CATS.length-1?'':' disabled')+'><i class="ti ti-arrow-down"></i></button><button class="btn sm" data-act="crm" data-k="'+k+'" aria-label="Delete category"><i class="ti ti-trash"></i></button></div>'}).join('')
- +'<div class="row" style="margin-top:10px"><input class="field" style="flex:1;min-width:160px;width:auto" id="ncat" placeholder="New category name"><select class="field" style="width:auto" id="ncati" aria-label="Icon">'+ic('box')+'</select><button class="btn sm pri" data-act="cadd"><i class="ti ti-plus"></i>Add category</button></div>'
+/* one category's edit row (Edit button in its section header, Admin mode): name, icon, move up/down, delete (only when empty) */
+function catEditRow(c,k){const n=dbList().filter(i=>i.category===c[0]&&!LX.del.includes(i.id)).length;
+ return'<div class="card" style="margin:0 0 10px 36px"><div class="pe" style="align-items:center"><i class="ti ti-'+esc(c[1])+'" style="font-size:20px;color:var(--ac);flex:0 0 24px"></i><input class="field" data-cn="'+k+'" value="'+esc(c[0])+'" aria-label="Category name"><select class="field" data-ci="'+k+'" aria-label="Icon">'+catIcons(c[1])+'</select>'
+ +'<button class="btn sm" data-act="cmv" data-k="'+k+'" data-d="-1" aria-label="Move up"'+(k?'':' disabled')+'><i class="ti ti-arrow-up"></i></button><button class="btn sm" data-act="cmv" data-k="'+k+'" data-d="1" aria-label="Move down"'+(k<CATS.length-1?'':' disabled')+'><i class="ti ti-arrow-down"></i></button><button class="btn sm" data-act="crm" data-k="'+k+'" aria-label="Delete category"><i class="ti ti-trash"></i>Delete</button><button class="btn sm" data-act="ced" data-c="'+esc(c[0])+'">Done</button></div>'
+ +'<p class="muted" style="margin:6px 0 0;font-size:13px">'+n+' model'+(n===1?'':'s')+'. '+(n?'Move or delete them before deleting the category.':'Empty, so it can be deleted.')+' KH Builder shows the categories in this order.</p></div>'}
+/* bottom of the Categories group: new category (Admin mode) */
+function catAdd(){if(!ADMIN)return'<p class="muted" style="margin:14px 4px;font-size:13px"><i class="ti ti-lock"></i> Turn on Admin mode to add equipment or to add, rename, reorder or delete categories.</p>';
+ return'<div class="card" style="margin-top:14px"><b style="font-weight:500">New category</b><div class="row" style="margin-top:8px"><input class="field" style="flex:1;min-width:160px;width:auto" id="ncat" placeholder="New category name"><select class="field" style="width:auto" id="ncati" aria-label="Icon">'+catIcons('box')+'</select><button class="btn sm pri" data-act="cadd"><i class="ti ti-plus"></i>Add category</button></div>'
  +(LX.cats?'<div style="margin-top:10px"><button class="btn sm" data-act="creset"><i class="ti ti-arrow-back-up"></i>Reset categories to the published version</button></div>':'')+'</div>'}
 function libEditPage(id){const it=dbItem(id);if(!it)return dbPage();const st=dbState(id),ro=!ADMIN;
  const T=sel=>Object.keys(PTL).map(t=>'<option value="'+t+'"'+(t===sel?' selected':'')+'>'+esc(PTL[t])+'</option>').join(''),D=sel=>DIRL.map(o=>'<option value="'+o[0]+'"'+(o[0]===sel?' selected':'')+'>'+o[1]+'</option>').join('');
@@ -183,13 +200,18 @@ function libEditPage(id){const it=dbItem(id);if(!it)return dbPage();const st=dbS
  +ieSection(it,ro)
  +'<input type="file" id="lphf" accept="image/*" hidden>'
  +(ADMIN?'<div class="row" style="margin-top:20px"><button class="btn" data-act="ldup"><i class="ti ti-copy"></i>Duplicate as new model</button>'+(st==='Edited'||st==='New'?'<button class="btn" data-act="lreset"><i class="ti ti-arrow-back-up"></i>'+(st==='New'?'Discard this new model':'Discard draft changes')+'</button>':'')+(st==='Removed'?'<button class="btn" data-act="lrestore" data-id="'+esc(id)+'"><i class="ti ti-arrow-back-up"></i>Keep in database</button>':st!=='New'?'<button class="btn" data-act="ldel"><i class="ti ti-trash"></i>Remove from database</button>':'')+'</div>':'')}
+/* copy a model into a new draft model (documents copied to new ids); returns the new id */
+function dupModel(src,name,cat){const it=cl(dbItem(src)),nid2=newModelId(name);it.id=nid2;it.name=name;if(cat)it.category=cat;it.docs=(it.docs||[]).map(dd=>{const c={...dd,id:'d'+nid()};if(c.file){c.file=c.file.replace('manuals/'+src+'/','manuals/'+nid2+'/');docGet(dd.id).then(b=>{if(b)docPut(c.id,b)})}return c});if(!it.docs.length)delete it.docs;delete it.base;delete it.dbsig;delete it.dbv;putModel(it);return nid2}
 const curLib=()=>{const m=(location.hash||'').match(/^#\/db\/(.+)$/);return m?decodeURIComponent(m[1]):null};
 function newModelId(n){const b=String(n||'model').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,24)||'model';let id='u_'+b,k=2;while(LX.items[id]||isBase(id))id='u_'+b+'_'+(k++);return id}
 /* returns true when it handled the action; every change needs Admin mode */
-const CHACT=new Set(['cadd','cmv','crm','creset','limp','lreset','lrestore','dbdiscard','dbpub','lnew','dfup','dlink','drm','ldel','lphoto','lphotorm','lpprst','ljadd','ljrm','ljmv','ldup','dbforce']);
+const CHACT=new Set(['cadd','cmv','crm','creset','limp','lreset','lrestore','dbdiscard','dbpub','lnew','dfup','dlink','drm','ldel','lphoto','lphotorm','lpprst','ljadd','ljrm','ljmv','ldup','dnew','dbforce']);
 function libAct(a,d,t){const id=curLib();
  if(CHACT.has(a)&&!ADMIN)return toast('Turn on Admin mode to change the equipment database.'),true;
  if(a==='admin'){ADMIN=!ADMIN;try{localStorage.setItem('khdb_admin',ADMIN?'1':'0')}catch(e){}render();if(ADMIN)checkSync(true);toast(ADMIN?'Admin mode on: open a model to edit it, then publish.':'Admin mode off: the equipment database is read-only.');return true}
+ if(a==='lsec'){setOpen(d.k,!(t.getAttribute('aria-expanded')==='true'));render();return true}
+ if(a==='dball'){const v=d.v==='1';CATS.forEach(c=>setOpen(c[0],v));dbList().forEach(i=>setOpen(i.category,v));render();return true}
+ if(a==='ced'){DCED=DCED===d.c?null:d.c;render();return true}
  if(a==='dbexp'){exportDbZip(BASE);return true}
  if(a==='dbforce'){const P=dbPending();if(!twice('dbforce','This replaces the database saved in this browser, and KH Builder’s copy, with the latest version on GitHub.'+(P.n?' Your '+P.n+' unpublished change'+(P.n>1?'s are':' is')+' downloaded as a backup zip first (Import database brings '+(P.n>1?'them':'it')+' back), then discarded.':'')))return true;forceUpdate();return true}
  if(a==='dbpub'){CANPUB()?ghPublish():toast(LIVE?'Add your GitHub key to publish.':'Publishing works only on the live editor at '+LIVEURL);return true}
@@ -203,7 +225,10 @@ function libAct(a,d,t){const id=curLib();
  else if(a==='limp')$('#limpf').click();
  else if(a==='dbsort'){DBS=DBS.k===d.k?{k:d.k,d:-DBS.d}:{k:d.k,d:1};render()}
  else if(a==='lnew'){const c=DBC||(CATS[0]||['Audio'])[0],nid2=newModelId('new model');putModel({id:nid2,category:c,brand:'',model:'',name:'New model',role:'gear',ports:[],qty:'',link:'',portsVerified:false,notes:'',photo:null,instructions:[]});location.hash='#/db/'+encodeURIComponent(nid2);setTimeout(()=>{const f=document.querySelector('[data-lf="name"]');if(f){f.focus();f.select()}},0)}
- else if(a==='ldup'){const it=cl(dbItem(id)),n2=it.name+' (copy)',nid2=newModelId(n2);it.id=nid2;it.name=n2;it.docs=(it.docs||[]).map(dd=>{const c={...dd,id:'d'+nid()};if(c.file){c.file=c.file.replace('manuals/'+id+'/','manuals/'+nid2+'/');docGet(dd.id).then(b=>{if(b)docPut(c.id,b)})}return c});if(!it.docs.length)delete it.docs;delete it.base;delete it.dbsig;delete it.dbv;putModel(it);location.hash='#/db/'+encodeURIComponent(nid2);toast('Copy created as a new database model (draft)')}
+ else if(a==='ldup'){const n2=dbItem(id).name+' (copy)',nid2=dupModel(id,n2);location.hash='#/db/'+encodeURIComponent(nid2);toast('Copy created as a new database model (draft)')}
+ else if(a==='dnew'){const sc=t.closest('.lsc')||document,nm=sc.querySelector('.dn').value.trim(),src=sc.querySelector('.dcp').value,c=d.c;let nid2;
+  if(src){nid2=dupModel(src,nm||dbItem(src).name+' (copy)',c)}else{nid2=newModelId(nm||'new model');putModel({id:nid2,category:c,brand:'',model:'',name:nm||'New model',role:'gear',ports:[],qty:'',link:'',portsVerified:false,notes:'',photo:null,instructions:[]})}
+  location.hash='#/db/'+encodeURIComponent(nid2);toast(src?'Copy created as a new database model (draft)':'New model created (draft)');if(!nm)setTimeout(()=>{const f=document.querySelector('[data-lf="name"]');if(f){f.focus();f.select()}},0)}
  else if(a==='lreset'){const nw=!isBase(id);if(!twice('lr'+id,nw?'This throws away this new, unpublished model.':'This throws away your unpublished changes to this model.'))return true;delete LX.items[id];saveLib();applyLib();if(nw)location.hash='#/';else render();toast(nw?'New model discarded':'Draft changes discarded')}
  else if(a==='ldel'){if(!twice('ld'+id,'This marks the model to be removed from the database when you publish. Halls that use it keep their copies.'))return true;const nw=!isBase(id);if(nw)delete LX.items[id];else if(!LX.del.includes(id))LX.del.push(id);saveLib();applyLib();if(nw)location.hash='#/';else render();toast(nw?'New model discarded':'Marked for removal; publish to apply it.')}
  else if(a==='lphoto')$('#lphf').click();
@@ -220,7 +245,7 @@ function libAct(a,d,t){const id=curLib();
  else return false;return true}
 /* category rename: moves models (as overrides), custom hall items and the graph filter to the new name */
 function renameCat(k,v){const old=CATS[k][0];v=v.trim();if(!v||v===old)return;if(CATS.some(c=>c[0].toLowerCase()===v.toLowerCase()&&c[0]!==old))return toast('That category already exists.');
- const c=CATS.map(x=>x.slice());c[k][0]=v;LX.cats=c;dbList().filter(i=>i.category===old).forEach(i=>{const it=LX.items[i.id]||cl(i);it.category=v;it.updated=today();LX.items[i.id]=it});if(DBC===old)DBC=v;saveLib();applyLib();render()}
+ const c=CATS.map(x=>x.slice());c[k][0]=v;LX.cats=c;dbList().filter(i=>i.category===old).forEach(i=>{const it=LX.items[i.id]||cl(i);it.category=v;it.updated=today();LX.items[i.id]=it});if(DBC===old)DBC=v;if(DCED===old)DCED=v;if(DOPEN[old])setOpen(v,true);saveLib();applyLib();render()}
 function libChange(t,d){const id=curLib();
  if(d.dbc!==undefined){DBC=t.value;render();return true}
  if(d.lf==='category'){editItem(id,it=>it.category=t.value);render();return true}
@@ -510,6 +535,7 @@ function ieKey(e){if(!IE||!curLib()||!$('#iew')||IE.crop)return;const tg=e.targe
  IE.sel.forEach(k=>{const f=iePos(it,k);IE.pp[k]={x:r4(c01(f.x+dv[0]*st/nw)),y:r4(c01(f.y+dv[1]*st/nh))};ieNodePos(k,IE.pp[k])});ieCommit();ieRefreshPrev()}
 document.addEventListener('pointerdown',ieDown);document.addEventListener('pointermove',ieMove);document.addEventListener('pointerup',ieUp);document.addEventListener('pointercancel',ieUp);
 document.addEventListener('keydown',ieKey);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('dn')){const b=e.target.closest('.lsc').querySelector('[data-act="dnew"]');if(b)b.click()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ia]');if(b)ieAct(b.dataset.ia,b.dataset)});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.icw&&IE){if(!ADMIN)return;ieSetCw(t.value)}});
 /* ---------- app shell: #/ = database table, #/db/<id> = one model ---------- */
