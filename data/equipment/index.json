@@ -1,22 +1,9 @@
 {
  "app": "kh-equipment-index",
- "dbVersion": 17,
- "generated": "2026-12-12T01:12:45+00:00",
- "count": 61,
+ "dbVersion": 18,
+ "generated": "2026-12-12T01:24:53+00:00",
+ "count": 60,
  "models": [
-  {
-   "id": "u_new_model_2",
-   "name": "**Git DB Sync1",
-   "category": "Audio",
-   "brand": "",
-   "model": "",
-   "file": "audio/u_new_model_2.json",
-   "img": null,
-   "jacks": 0,
-   "docs": 0,
-   "added": "2026-12-12",
-   "updated": "2026-12-12"
-  },
   {
    "id": "blank1u",
    "name": "1U blank panel",
