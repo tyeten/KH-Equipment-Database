@@ -1,7 +1,7 @@
 {
  "app": "kh-equipment-db",
  "schema": 1,
- "version": 17,
+ "version": 18,
  "updated": "2026-12-12",
  "source": "LDC_LV_AV_Items.xlsx",
  "categories": [
@@ -269,6 +269,13 @@
   }
  ],
  "changelog": [
+  {
+   "version": 18,
+   "date": "2026-12-12",
+   "changes": [
+    "Removed: **Git DB Sync1."
+   ]
+  },
   {
    "version": 17,
    "date": "2026-12-12",
