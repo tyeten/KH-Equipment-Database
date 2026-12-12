@@ -132,7 +132,7 @@ function dbAdminCard(){const P=dbPending(),nv=BASE.version+1;if(DBN===null||!DBN
   +(CANPUB()?'':'<p class="muted" data-pubwhy style="margin:6px 0 0;font-size:13px"><i class="ti ti-lock"></i> '+(LIVE?pubWhy():'Publishing works only on the live editor (link below).')+'</p>')
  :'<p class="muted" style="margin:4px 0 8px">No unpublished changes. Add a model with New model, or open a model to edit it.</p>')
  +ghCard()
- +'<div class="row" style="margin-top:8px"><button class="btn" data-act="dbexp"><i class="ti ti-download"></i>Download version '+BASE.version+'</button><button class="btn" data-act="limp"><i class="ti ti-upload"></i>Import database</button></div>'
+ +'<div class="row" style="margin-top:8px"><button class="btn" data-act="dbexp"><i class="ti ti-download"></i>Download version '+BASE.version+'</button><button class="btn" data-act="limp"><i class="ti ti-upload"></i>Import database</button><button class="btn" data-act="dbforce" title="Replace the database saved in this browser, and KH Builder’s copy, with the latest version on GitHub"><i class="ti ti-cloud-download"></i>Force update from GitHub</button></div>'
  +'<input type="file" id="limpf" accept=".json,.zip,application/json,application/zip" hidden></div>'}
 function dbPage(){const q=DBQ.toLowerCase(),ci=n=>{const k=CATS.findIndex(c=>c[0]===n);return k<0?99:k};
  const val={cat:i=>ci(i.category),name:i=>i.name.toLowerCase(),brand:i=>(i.brand||'').toLowerCase(),model:i=>(i.model||'').toLowerCase(),jacks:i=>i.ports.length,docs:i=>(i.docs||[]).length};
@@ -186,11 +186,12 @@ function libEditPage(id){const it=dbItem(id);if(!it)return dbPage();const st=dbS
 const curLib=()=>{const m=(location.hash||'').match(/^#\/db\/(.+)$/);return m?decodeURIComponent(m[1]):null};
 function newModelId(n){const b=String(n||'model').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,24)||'model';let id='u_'+b,k=2;while(LX.items[id]||isBase(id))id='u_'+b+'_'+(k++);return id}
 /* returns true when it handled the action; every change needs Admin mode */
-const CHACT=new Set(['cadd','cmv','crm','creset','limp','lreset','lrestore','dbdiscard','dbpub','lnew','dfup','dlink','drm','ldel','lphoto','lphotorm','lpprst','ljadd','ljrm','ljmv','ldup']);
+const CHACT=new Set(['cadd','cmv','crm','creset','limp','lreset','lrestore','dbdiscard','dbpub','lnew','dfup','dlink','drm','ldel','lphoto','lphotorm','lpprst','ljadd','ljrm','ljmv','ldup','dbforce']);
 function libAct(a,d,t){const id=curLib();
  if(CHACT.has(a)&&!ADMIN)return toast('Turn on Admin mode to change the equipment database.'),true;
  if(a==='admin'){ADMIN=!ADMIN;try{localStorage.setItem('khdb_admin',ADMIN?'1':'0')}catch(e){}render();toast(ADMIN?'Admin mode on: open a model to edit it, then publish.':'Admin mode off: the equipment database is read-only.');return true}
  if(a==='dbexp'){exportDbZip(BASE);return true}
+ if(a==='dbforce'){const P=dbPending();if(!twice('dbforce','This replaces the database saved in this browser, and KH Builder’s copy, with the latest version on GitHub.'+(P.n?' Your '+P.n+' unpublished change'+(P.n>1?'s are':' is')+' downloaded as a backup zip first (Import database brings '+(P.n>1?'them':'it')+' back), then discarded.':'')))return true;forceUpdate();return true}
  if(a==='dbpub'){CANPUB()?ghPublish():toast(LIVE?'Add your GitHub key to publish.':'Publishing works only on the live editor at '+LIVEURL);return true}
  if(a==='ghsave'){ghSave();return true}
  if(a==='ghforget'){if(!twice('ghforget','This removes your GitHub key from this browser. You will need to save a key again before you can publish.'))return true;GH={};try{localStorage.removeItem('khdb_gh')}catch(e){}render();toast('GitHub key removed from this browser.');return true}
@@ -347,6 +348,26 @@ async function ghCommit(db,st){const nv=db.version;toast('Sending version '+nv+'
   const t=await gh('POST','/repos/'+GHR+'/git/trees',{base_tree:st.tree,tree}),c=await gh('POST','/repos/'+GHR+'/git/commits',{message:'Equipment database version '+nv+'\n\n'+ch.join('\n')+(by?'\n\nChanged by: '+by:''),tree:t.sha,parents:[st.head]});
   await gh('PATCH','/repos/'+GHR+'/git/refs/heads/'+GHB,{sha:c.sha,force:false});return{miss}}
  catch(e){ghFail(e.status===422?'Someone else published at the same moment, so GitHub refused version '+nv+'.':ghWhy(e));return null}}
+/* Force update from GitHub (Alex, 2026-12-12: Admin mode only, on the Publish card). Reads equipment.json from main through the GitHub API
+   (fresh, no Pages or CDN delay; the saved key if any, else anonymous), then overwrites this browser's copy: drafts are first downloaded as a backup
+   zip (kh-equipment-db-drafts-<date>.zip, Import database reads it back) and discarded, BASE/PUB = GitHub's version (written to khdb_pub even when it
+   is older, so a stale local version is gone), and KH Builder's cache khs_dbcache/khs_dbv is replaced too (same localStorage on the live site and on
+   file://). If db.json on main is newer than equipment.json the Action is still checking that version, so nothing changes. */
+let FUBUSY=false;
+async function ghRaw(p){const go=tok=>{const h={Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'};if(tok)h.Authorization='Bearer '+tok;return fetch(GHAPI+'/repos/'+GHR+'/contents/'+p+'?ref='+GHB+'&t='+Date.now(),{headers:h,cache:'no-store'})};
+ let r=await go(GH.token);if(r.status===401&&GH.token)r=await go('');if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return r.json()}
+async function forceUpdate(){if(FUBUSY)return;FUBUSY=true;toast('Getting the database from GitHub…');
+ try{let d,src;try{[d,src]=await Promise.all([ghRaw('equipment.json'),ghRaw('data/equipment/db.json')])}catch(e){return toast((e.status===403||e.status===429?'GitHub is limiting requests from this network right now; try again in a few minutes.':e.status?'GitHub said: '+e.message+'.':'Couldn’t reach GitHub (check the internet connection).')+' Nothing was changed.','Try again',forceUpdate,15000)}
+  if(!d||!Array.isArray(d.items)||!d.version)return toast('GitHub sent something that isn’t the equipment database. Nothing was changed.');
+  if(src&&src.version>d.version)return toast('Version '+src.version+' was just published and GitHub is still checking it. Nothing was changed; try again in a minute or two.','Try again',forceUpdate,15000);
+  const db=cl(d);delete db.app;delete db.schema;const P=dbPending();
+  if(P.n){const dr={version:BASE.version,updated:today(),source:BASE.source||'',categories:CATS.map(c=>({name:c[0],icon:c[1]})),portTypes:BASE.portTypes||LIB.portTypes,cables:BASE.cables||LIB.cables,changelog:BASE.changelog||[],items:dbList().filter(i=>!LX.del.includes(i.id))};
+   try{await exportDbZip(dr,'kh-equipment-db-drafts-'+today()+'.zip')}catch(e){return toast('The backup of your drafts couldn’t be made, so nothing was changed.')}}
+  const old=BASE.version;try{localStorage.setItem('khdb_pub',JSON.stringify(db))}catch(e){}
+  try{const k=cl(db);k._from=LIVEURL+'equipment.js';k._at=new Date().toISOString();localStorage.setItem('khs_dbcache',JSON.stringify(k));localStorage.setItem('khs_dbv',String(db.version))}catch(e){}
+  PUB=db;BASE=db;setBaseCats();LX={items:{},del:[]};DBN=null;DBNE=false;saveLib();applyLib();render();
+  toast('This browser now has database version '+db.version+' from GitHub ('+db.items.length+' models'+(old!==db.version?', was version '+old:'')+').'+(P.n?' Your drafts were saved as a backup zip and discarded.':'')+' KH Builder gets it the next time a page loads.',null,null,10000)}
+ finally{FUBUSY=false}}
 /* the files of a database object: data/equipment/db.json, one file per model (+ image), manuals; what Publish sends to GitHub and Download version N zips (a backup; Import database reads it back as drafts) */
 async function dbFiles(DBO){const files={},feed=[],nv=DBO.version,d0=today(),ci=n=>{const k=(DBO.categories||[]).findIndex(c=>c.name===n);return k<0?99:k};
  files['data/equipment/db.json']=jfile({app:'kh-equipment-db',schema:1,version:nv,updated:DBO.updated||d0,source:DBO.source||'',categories:DBO.categories,portTypes:DBO.portTypes||LIB.portTypes,cables:DBO.cables||LIB.cables,changelog:DBO.changelog||[]});
@@ -358,8 +379,8 @@ async function dbFiles(DBO){const files={},feed=[],nv=DBO.version,d0=today(),ci=
  const man=docManifest(its);files['manuals/index.json']=jfile(man);
  const F={app:'kh-equipment-db',schema:1,version:nv,updated:DBO.updated||d0,source:DBO.source||'',categories:DBO.categories,portTypes:DBO.portTypes||LIB.portTypes,cables:DBO.cables||LIB.cables,changelog:DBO.changelog||[],items:feed};
  return{files,miss,n:its.length,feed:F}}
-async function exportDbZip(DBO){DBO=DBO||BASE;const{files,miss,n:nm}=await dbFiles(DBO),nv=DBO.version,its={length:nm};
- const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([zipStore(files)],{type:'application/zip'}));el.download='kh-equipment-db.zip';document.body.appendChild(el);el.click();el.remove();
+async function exportDbZip(DBO,name){DBO=DBO||BASE;const{files,miss,n:nm}=await dbFiles(DBO),nv=DBO.version,its={length:nm};
+ const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([zipStore(files)],{type:'application/zip'}));el.download=name||'kh-equipment-db.zip';document.body.appendChild(el);el.click();el.remove();
  if(DBO===BASE&&!PUB)toast('Database version '+nv+' downloaded ('+its.length+' models).'+(miss?' '+miss+' document file'+(miss>1?'s were':' was')+' not in this browser and are expected in the repo already.':''))}
 
 /* read a stored (uncompressed) zip, like the ones exportLibZip writes */

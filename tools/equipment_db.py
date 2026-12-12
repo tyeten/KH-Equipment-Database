@@ -143,7 +143,8 @@ def validate(v, s, root, path, errs):
                 validate(x, s['items'], root, f'{path}[{k}]', errs)
 
 
-def check():
+def check(index=True):
+    """index=False skips the index.json comparison: build.py rewrites index.json right after the check (editor publishes don't send it)."""
     errs = []
     h = head()
     sdb, smod = rj(DB / 'schema' / 'db.schema.json'), rj(DB / 'schema' / 'model.schema.json')
@@ -188,7 +189,7 @@ def check():
             if d.get('kind') == 'file' and d.get('file') and not (ROOT / d['file']).is_file():
                 errs.append(f'{rel}: document file {d["file"]} is missing')
     idx = DB / 'index.json'
-    if idx.exists():
+    if index and idx.exists():
         listed = {r['id'] for r in rj(idx).get('models', [])}
         if listed != set(ids):
             errs.append('index.json is out of date (run: python tools/equipment_db.py index)')

@@ -12,7 +12,7 @@ r = pathlib.Path(__file__).parent
 sys.path.insert(0, str(r / 'tools'))
 import equipment_db  # noqa: E402
 
-if not equipment_db.check():
+if not equipment_db.check(index=False):  # the index is rewritten below; editor publishes don't include it
     sys.exit('Equipment database has problems (above); nothing was built.')
 equipment_db.write_index(quiet=True)
 lib = equipment_db.assemble()
